@@ -1,0 +1,15 @@
+# built by install/setup.sh
+.venv/
+.venv-s2s/
+upstream/
+vendor/
+models/
+__pycache__/
+*.pyc
+# what she is doing right now, and metadata-only logs
+run/
+logs/
+# songs are fetched and cut on the board (tools/get_songs.py), never kept here
+characters/*/sounds/**/dance_*.wav
+*.part
+*.src

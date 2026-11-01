@@ -1,0 +1,21 @@
+# The character at boot: user unit, no root. install/setup.sh writes it to ~/.config/systemd/user/ with this repo's path.
+# Enable: systemctl --user enable reachy-character   (needs: sudo loginctl enable-linger $USER)
+# Stop for manual work: systemctl --user stop reachy-character   Undo: systemctl --user disable --now reachy-character
+[Unit]
+Description=Reachy Mini character on the VENTUNO Q: model stack, robot daemon, conversation
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire.service pipewire-pulse.service wireplumber.service
+
+[Service]
+Type=simple
+Environment=CHARACTER=@CHARACTER@
+ExecStart=@ROOT@/backend/supervisor.sh
+# SIGTERM to the supervisor only: it stops live_talk, daemon and stack itself (by PID files), then the rest
+KillMode=mixed
+TimeoutStopSec=150
+# the supervisor retries its own steps; this covers the script itself failing
+Restart=on-failure
+RestartSec=20
+
+[Install]
+WantedBy=default.target

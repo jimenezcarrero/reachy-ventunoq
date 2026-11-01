@@ -1,0 +1,61 @@
+schema_version: 1
+
+# speech-to-speech bf39b6c3 on the VENTUNO Q: everything local. Gemma 4 E4B hears the audio itself, no STT (docs/lab-notebook/m6-models.md).
+#   STT  -> none: the chat model gets the visitor's audio (chat-completions input_audio)
+#   LLM  -> shim :8092 (+ visitor language from Whisper-base) -> Gemma 4 E4B on the NPU (port 8096; docs/lab-notebook/m6-models.md)
+#   TTS  -> backend/tts_shim.py /v1/audio/speech -> Piper (language from each reply)
+# Privacy: transcripts are never logged (log_transcripts false); history is short and dropped per session.
+
+blocks:
+  vad:
+    kind: vad
+    backend: silero
+    settings:
+      # Smart Turn judged 3/6 clear synthetic questions "incomplete" (+1.2 s each): off until re-tested with
+      # real doorway speech (docs/lab-notebook/m1-shim.md). The pinned model stays in models/ for that test.
+      smart_turn: false
+      smart_turn_model_path: ../models/smart-turn/smart-turn-v3.2-cpu.onnx
+  stt:
+    kind: stt
+    # Gemma hears the visitor's audio itself (docs/configuration.md: backend none; chat-completions
+    # sends input_audio). Older turns become "[User audio input]" in the history (LLM/chat.py).
+    backend: none
+    settings: {}
+  llm:
+    kind: llm
+    backend: chat-completions
+    settings:
+      model_name: gemma-4-e4b
+      # via the shim: it adds the visitor's language (Whisper) and relays to Gemma on :8096 (docs/lab-notebook/m6-lang.md)
+      responses_api_base_url: http://127.0.0.1:8092/v1
+      responses_api_api_key: local
+      responses_api_stream: true
+      chat_size: 6
+      stream_batch_sentences: 1
+      enable_lang_prompt: true
+      compact_history: false
+  tts:
+    kind: tts
+    backend: openai
+    settings:
+      openai_tts_base_url: http://127.0.0.1:8092/v1
+      openai_tts_api_key: local
+      openai_tts_model: lfm3-omni-tts
+      openai_tts_voice: female
+      openai_tts_language: auto
+      openai_tts_response_format: pcm
+      openai_tts_sample_rate: 24000
+
+pipelines:
+  pumpkin:
+    options:
+      detect_llm_output_language: true
+      enable_live_transcription: false
+    stages: {vad: vad, stt: stt, llm: llm, tts: tts}
+
+runtime:
+  log_level: info
+  log_transcripts: false
+  server:
+    host: 127.0.0.1
+    port: 8765

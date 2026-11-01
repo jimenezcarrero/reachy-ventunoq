@@ -1,0 +1,866 @@
+{
+  "_note": "Move + sound pairs per moment (owner 2026-10-29, option 2: only while Reachy is not talking). robot = Pollen emotion played with its own sidecar chirp; halloween = matching motion played silently + a CC0 sound from assets/sounds, both started together. 'peek' is a custom move still to build. Motions are checked in the costume in the robot session.",
+  "robot": {
+    "greeting": [
+      {
+        "motion": [
+          "welcoming1"
+        ]
+      },
+      {
+        "motion": [
+          "welcoming2"
+        ]
+      },
+      {
+        "motion": [
+          "cheerful1"
+        ]
+      }
+    ],
+    "scare": [
+      {
+        "motion": [
+          "surprised1"
+        ]
+      },
+      {
+        "motion": [
+          "fear1"
+        ]
+      },
+      {
+        "motion": [
+          "scared1"
+        ]
+      }
+    ],
+    "goodbye": [
+      {
+        "motion": [
+          "loving1"
+        ]
+      },
+      {
+        "motion": [
+          "grateful1"
+        ]
+      },
+      {
+        "motion": [
+          "success1"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "motion": [
+          "curious1"
+        ]
+      },
+      {
+        "motion": [
+          "come1"
+        ]
+      },
+      {
+        "motion": [
+          "inquiring1"
+        ]
+      }
+    ]
+  },
+  "halloween": {
+    "greeting": [
+      {
+        "motion": [
+          "laughing2"
+        ],
+        "why": "head bounces with the cackle"
+      },
+      {
+        "motion": [
+          "laughing2"
+        ],
+        "why": "short giggle, short laugh"
+      },
+      {
+        "motion": [
+          "welcoming2"
+        ],
+        "why": "a ghostly 'ah' with an open welcome"
+      }
+    ],
+    "scare": [
+      {
+        "motion": [
+          "neck_recoil",
+          "laughing1"
+        ],
+        "why": "the boo, then the villain laugh"
+      },
+      {
+        "motion": [
+          "surprised1"
+        ],
+        "why": "sudden and shrill, body and sound together"
+      },
+      {
+        "motion": [
+          "neck_recoil"
+        ],
+        "why": "a sharp 'oh!' with a sharp jolt"
+      }
+    ],
+    "goodbye": [
+      {
+        "motion": [
+          "downcast1"
+        ],
+        "why": "a ghost sighing as you leave"
+      },
+      {
+        "motion": [
+          "laughing2"
+        ],
+        "why": "a cheeky farewell laugh"
+      },
+      {
+        "motion": [
+          "shy1"
+        ],
+        "why": "a hushed, secretive goodbye"
+      }
+    ],
+    "attention": [
+      {
+        "motion": [
+          "peek"
+        ],
+        "why": "a lid creaking open: the head rises slowly and looks out"
+      },
+      {
+        "motion": [
+          "curious1"
+        ],
+        "why": "a low hum while looking around"
+      },
+      {
+        "motion": [
+          "come1"
+        ],
+        "why": "'shh!' and a beckoning move"
+      }
+    ],
+    "dance": [
+      {
+        "motion": [
+          "chin_lead",
+          "uh_huh_tilt",
+          "sharp_side_tilt",
+          "headbanger_combo"
+        ],
+        "why": "In the Hall of the Mountain King: sneaking, then wild",
+        "bpm": 85.7,
+        "seconds": 9.5,
+        "beats": [
+          0.2,
+          0.97,
+          1.75,
+          2.44,
+          3.16,
+          3.85,
+          4.54,
+          5.24,
+          5.96,
+          6.62,
+          7.3,
+          8.0,
+          8.72
+        ],
+        "steps": [
+          {
+            "move": "chin_lead",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.367
+          },
+          {
+            "move": "uh_huh_tilt",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.367
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.497
+          },
+          {
+            "move": "headbanger_combo",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.183
+          }
+        ]
+      },
+      {
+        "motion": [
+          "pendulum_swing",
+          "head_tilt_roll",
+          "dizzy_spin",
+          "sharp_side_tilt"
+        ],
+        "why": "Danse macabre: a skeleton's waltz",
+        "bpm": 66.7,
+        "seconds": 9.5,
+        "beats": [
+          0.13,
+          0.96,
+          1.83,
+          2.72,
+          3.57,
+          4.48,
+          5.39,
+          6.29,
+          7.25,
+          8.22,
+          9.12
+        ],
+        "steps": [
+          {
+            "move": "pendulum_swing",
+            "beats": 3,
+            "shift": 0.0,
+            "scale": 0.44
+          },
+          {
+            "move": "head_tilt_roll",
+            "beats": 3,
+            "shift": 0.5,
+            "scale": 0.497
+          },
+          {
+            "move": "dizzy_spin",
+            "beats": 3,
+            "shift": 0.0,
+            "scale": 0.367
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 3,
+            "shift": 0.25,
+            "scale": 0.497
+          }
+        ]
+      },
+      {
+        "motion": [
+          "interwoven_spirals",
+          "stumble_and_recover",
+          "dizzy_spin"
+        ],
+        "why": "Toccata: big slow turns on the organ's chords",
+        "bpm": 70.2,
+        "seconds": 9.5,
+        "beats": [
+          0.05,
+          0.88,
+          1.72,
+          2.73,
+          3.62,
+          4.5,
+          5.38,
+          6.22,
+          7.06,
+          7.93,
+          8.76
+        ],
+        "steps": [
+          {
+            "move": "interwoven_spirals",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.275
+          },
+          {
+            "move": "stumble_and_recover",
+            "beats": 4,
+            "shift": 0.0,
+            "scale": 0.3
+          },
+          {
+            "move": "dizzy_spin",
+            "beats": 4,
+            "shift": 0.0,
+            "scale": 0.367
+          }
+        ]
+      },
+      {
+        "motion": [
+          "headbanger_combo",
+          "stumble_and_recover",
+          "polyrhythm_combo",
+          "sharp_side_tilt"
+        ],
+        "why": "Night on Bald Mountain: heavy and stormy",
+        "bpm": 89.6,
+        "seconds": 11.54,
+        "beats": [
+          0.35,
+          0.98,
+          1.62,
+          2.29,
+          2.94,
+          3.63,
+          4.31,
+          4.99,
+          5.67,
+          6.35,
+          6.99,
+          7.57,
+          8.23,
+          8.9,
+          9.59,
+          10.3,
+          10.94
+        ],
+        "steps": [
+          {
+            "move": "headbanger_combo",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.183
+          },
+          {
+            "move": "stumble_and_recover",
+            "beats": 4,
+            "shift": 0.0,
+            "scale": 0.3
+          },
+          {
+            "move": "polyrhythm_combo",
+            "beats": 4,
+            "shift": 0.75,
+            "scale": 0.497
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.497
+          }
+        ]
+      },
+      {
+        "motion": [
+          "groovy_sway_and_roll",
+          "head_tilt_roll",
+          "uh_huh_tilt",
+          "pendulum_swing"
+        ],
+        "why": "Witches' Sabbath: a witches' round",
+        "bpm": 111.1,
+        "seconds": 10.54,
+        "beats": [
+          0.11,
+          0.64,
+          1.18,
+          1.72,
+          2.27,
+          2.81,
+          3.31,
+          3.9,
+          4.47,
+          5.06,
+          5.6,
+          6.14,
+          6.67,
+          7.21,
+          7.79,
+          8.33,
+          8.87,
+          9.41,
+          9.94
+        ],
+        "steps": [
+          {
+            "move": "groovy_sway_and_roll",
+            "beats": 3,
+            "shift": 0.5,
+            "scale": 0.333
+          },
+          {
+            "move": "head_tilt_roll",
+            "beats": 3,
+            "shift": 0.5,
+            "scale": 0.497
+          },
+          {
+            "move": "uh_huh_tilt",
+            "beats": 3,
+            "shift": 0.5,
+            "scale": 0.367
+          },
+          {
+            "move": "pendulum_swing",
+            "beats": 3,
+            "shift": 0.0,
+            "scale": 0.44
+          }
+        ]
+      },
+      {
+        "motion": [
+          "dizzy_spin",
+          "side_to_side_sway",
+          "sharp_side_tilt",
+          "chicken_peck"
+        ],
+        "why": "Mephisto Waltz: the devil's fiddle",
+        "bpm": 80.5,
+        "seconds": 9.91,
+        "beats": [
+          0.35,
+          1.11,
+          1.83,
+          2.57,
+          3.39,
+          4.18,
+          4.93,
+          5.68,
+          6.44,
+          7.18,
+          7.88,
+          8.6,
+          9.31
+        ],
+        "steps": [
+          {
+            "move": "dizzy_spin",
+            "beats": 3,
+            "shift": 0.0,
+            "scale": 0.367
+          },
+          {
+            "move": "side_to_side_sway",
+            "beats": 3,
+            "shift": 0.5,
+            "scale": 0.25
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 3,
+            "shift": 0.25,
+            "scale": 0.497
+          },
+          {
+            "move": "chicken_peck",
+            "beats": 3,
+            "shift": 0.75,
+            "scale": 0.322
+          }
+        ]
+      },
+      {
+        "motion": [
+          "simple_nod",
+          "polyrhythm_combo",
+          "chin_lead",
+          "neck_recoil"
+        ],
+        "why": "Ritual Fire Dance: pecks and sparks",
+        "bpm": 70.6,
+        "seconds": 11.16,
+        "beats": [
+          0.35,
+          1.22,
+          2.09,
+          2.96,
+          3.85,
+          4.68,
+          5.53,
+          6.36,
+          7.18,
+          8.04,
+          8.86,
+          9.71,
+          10.56
+        ],
+        "steps": [
+          {
+            "move": "simple_nod",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.275
+          },
+          {
+            "move": "polyrhythm_combo",
+            "beats": 4,
+            "shift": 0.75,
+            "scale": 0.497
+          },
+          {
+            "move": "chin_lead",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.367
+          },
+          {
+            "move": "neck_recoil",
+            "beats": 4,
+            "shift": 0.625,
+            "scale": 0.497
+          }
+        ]
+      },
+      {
+        "motion": [
+          "pendulum_swing",
+          "groovy_sway_and_roll",
+          "simple_nod"
+        ],
+        "why": "Chopin's funeral march: a slow sad sway",
+        "bpm": 86.3,
+        "seconds": 9.54,
+        "beats": [
+          0.35,
+          1.05,
+          1.74,
+          2.43,
+          3.12,
+          3.8,
+          4.48,
+          5.16,
+          5.89,
+          6.69,
+          7.46,
+          8.2,
+          8.94
+        ],
+        "steps": [
+          {
+            "move": "pendulum_swing",
+            "beats": 4,
+            "shift": 0.0,
+            "scale": 0.44
+          },
+          {
+            "move": "groovy_sway_and_roll",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.333
+          },
+          {
+            "move": "simple_nod",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.275
+          }
+        ]
+      },
+      {
+        "motion": [
+          "neck_recoil",
+          "headbanger_combo",
+          "side_to_side_sway",
+          "interwoven_spirals"
+        ],
+        "why": "Mars: the war march",
+        "bpm": 136.4,
+        "seconds": 11.33,
+        "beats": [
+          0.35,
+          0.76,
+          1.19,
+          1.63,
+          2.09,
+          2.52,
+          2.96,
+          3.35,
+          3.79,
+          4.24,
+          4.67,
+          5.07,
+          5.51,
+          5.95,
+          6.39,
+          6.82,
+          7.24,
+          7.66,
+          8.08,
+          8.53,
+          8.98,
+          9.43,
+          9.87,
+          10.31,
+          10.73
+        ],
+        "steps": [
+          {
+            "move": "neck_recoil",
+            "beats": 4,
+            "shift": 0.625,
+            "scale": 0.497
+          },
+          {
+            "move": "headbanger_combo",
+            "beats": 4,
+            "shift": 0.25,
+            "scale": 0.183
+          },
+          {
+            "move": "side_to_side_sway",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.25
+          },
+          {
+            "move": "interwoven_spirals",
+            "beats": 4,
+            "shift": 0.5,
+            "scale": 0.275
+          }
+        ]
+      },
+      {
+        "motion": [
+          "head_tilt_roll",
+          "pendulum_swing",
+          "uh_huh_tilt",
+          "groovy_sway_and_roll",
+          "dizzy_spin",
+          "sharp_side_tilt",
+          "interwoven_spirals"
+        ],
+        "why": "Lacrimosa: from the opening through both great swells of the choir",
+        "bpm": 32.3,
+        "seconds": 104.0,
+        "beats": [
+          0.83,
+          2.64,
+          4.46,
+          6.32,
+          8.2,
+          10.1,
+          12.02,
+          13.89,
+          15.97,
+          17.72,
+          19.64,
+          21.54,
+          23.56,
+          25.3,
+          27.18,
+          29.09,
+          31.02,
+          32.91,
+          34.73,
+          36.57,
+          38.43,
+          40.39,
+          42.21,
+          44.12,
+          45.94,
+          47.86,
+          49.69,
+          51.5,
+          53.36,
+          55.06,
+          57.15,
+          58.84,
+          60.54,
+          62.35,
+          63.98,
+          65.66,
+          67.56,
+          69.39,
+          71.21,
+          73.0,
+          74.95,
+          76.91,
+          78.63,
+          80.39,
+          82.25,
+          83.95,
+          85.79,
+          87.5,
+          89.52,
+          91.19,
+          92.96,
+          94.95,
+          96.96,
+          98.84,
+          100.6,
+          102.49
+        ],
+        "steps": [
+          {
+            "move": "head_tilt_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.215
+          },
+          {
+            "move": "pendulum_swing",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.189
+          },
+          {
+            "move": "uh_huh_tilt",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.16
+          },
+          {
+            "move": "groovy_sway_and_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.165
+          },
+          {
+            "move": "dizzy_spin",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.206
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 2,
+            "shift": 0.25,
+            "scale": 0.278
+          },
+          {
+            "move": "interwoven_spirals",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.161
+          },
+          {
+            "move": "head_tilt_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.242
+          },
+          {
+            "move": "pendulum_swing",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.232
+          },
+          {
+            "move": "uh_huh_tilt",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.206
+          },
+          {
+            "move": "groovy_sway_and_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.213
+          },
+          {
+            "move": "dizzy_spin",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.258
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 2,
+            "shift": 0.25,
+            "scale": 0.452
+          },
+          {
+            "move": "interwoven_spirals",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.268
+          },
+          {
+            "move": "head_tilt_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.497
+          },
+          {
+            "move": "pendulum_swing",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.269
+          },
+          {
+            "move": "uh_huh_tilt",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.185
+          },
+          {
+            "move": "groovy_sway_and_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.172
+          },
+          {
+            "move": "dizzy_spin",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.206
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 2,
+            "shift": 0.25,
+            "scale": 0.28
+          },
+          {
+            "move": "interwoven_spirals",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.232
+          },
+          {
+            "move": "head_tilt_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.322
+          },
+          {
+            "move": "pendulum_swing",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.344
+          },
+          {
+            "move": "uh_huh_tilt",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.261
+          },
+          {
+            "move": "groovy_sway_and_roll",
+            "beats": 2,
+            "shift": 0.5,
+            "scale": 0.302
+          },
+          {
+            "move": "dizzy_spin",
+            "beats": 2,
+            "shift": 0.0,
+            "scale": 0.271
+          },
+          {
+            "move": "sharp_side_tilt",
+            "beats": 2,
+            "shift": 0.25,
+            "scale": 0.415
+          }
+        ]
+      }
+    ]
+  }
+}

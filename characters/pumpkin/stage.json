@@ -1,0 +1,75 @@
+{
+  "_note": "Stagecraft of Calabacita, read at each session by tools/live_talk.py: change it and the next session (button sleep + wake) uses it, with no restart. look: turn to the visitor between moves, lean in while they speak, nod when they stop. moments: a sound with a move, only while nobody talks (owner option 2). yaw_range_deg / pitch_range_deg: commanded limits, for look, nod and sway together, chosen so the REAL head stays inside what the owner approved in the costume (head of the emotions at scale 0.5: yaw -13.3 to 9.7, pitch -11.7 to 11.2, docs/lab-notebook/m9-stage.md). The head goes past its command: +10 yaw lands at 12.2, -10 at -12.4, +6 pitch (down, gravity) at 11.3. Positive yaw is her left. Items are MOMENT:H1-H3 (Halloween clips) or MOMENT:R1-R3 (robot chirps) of move_sounds.json, with the three that go past those limits left out: scare:H1, goodbye:H1, attention:H2. sway_scale: share of the official speech sway (0 = off, she then plays an emotion at every reply). talk_emotion_every: an emotion at one reply in this many. attention_sound_every: a sound at one attention move in this many (moves come every 30 s). clip_gain_db: calculated to bring each clip's level above 300 Hz to -14 dBFS (her voice: -12.8), not yet heard. greeting:H3 left out: nearly all its sound is under 300 Hz, too low for a small speaker. antenna_flap_rad: her bat antennas flap this much while she talks (0 = off). dark_gain_max: how far presence.py may brighten a dark frame before detecting (1 = off). antenna_flap_rad is off: at 0.07 it reached 420 ms of speech-like noise against 60 ms without it (stage_noise_3), and 700 ms would cut her own sentence; try it with the sound on before using it. dance_audio_s: seconds from starting a clip to its sound leaving for the speaker, measured on the output monitor 2026-10-31 (median 189 ms of 7, 126-227). dance_lead_s: how much earlier her head is commanded, for the motors: lag_ms 140-260, median 180, over all ten songs on the robot, no costume, 2026-10-31 21:17.",
+  "look": true,
+  "moments_on": true,
+  "moments": {
+    "greeting": [
+      "greeting:H1",
+      "greeting:H2"
+    ],
+    "scare": [
+      "scare:H2",
+      "scare:H3"
+    ],
+    "goodbye": [
+      "goodbye:H2",
+      "goodbye:H3"
+    ],
+    "attention": [
+      "attention:H1",
+      "attention:H3"
+    ],
+    "dance": [
+      "dance:H1",
+      "dance:H2",
+      "dance:H3",
+      "dance:H4",
+      "dance:H5",
+      "dance:H6",
+      "dance:H7",
+      "dance:H8",
+      "dance:H9",
+      "dance:H10"
+    ]
+  },
+  "sway_scale": 0.4,
+  "talk_emotion_every": 1,
+  "attention_sound_every": 4,
+  "clip_gain_db": {
+    "greeting:H1": 4.5,
+    "greeting:H2": 6.0,
+    "scare:H2": 2.0,
+    "scare:H3": 3.0,
+    "goodbye:H2": 6.0,
+    "goodbye:H3": 1.5,
+    "attention:H1": 11.0,
+    "attention:H3": 4.5,
+    "dance:H1": 2.0,
+    "dance:H2": 2.0,
+    "dance:H3": 2.0,
+    "dance:H4": 5.9,
+    "dance:H5": 6.0,
+    "dance:H6": 6.0,
+    "dance:H7": 6.0,
+    "dance:H8": 6.0,
+    "dance:H9": 6.0,
+    "dance:H10": 6.0
+  },
+  "yaw_range_deg": [
+    -9,
+    7.5
+  ],
+  "pitch_range_deg": [
+    -8,
+    5.5
+  ],
+  "antenna_flap_rad": 0,
+  "dark_gain_max": 4.0,
+  "dance_audio_s": 0.19,
+  "dance_lead_s": 0.18,
+  "named_song": {
+    "item": "dance:H10",
+    "pattern": "\\bl[aá]\\s?(?:c|qu|q|g|k)r?[eéiíuy]mos+a\\b",
+    "_note": "Lacrimosa, as Whisper writes it: «la cremosa», «la quimosa». Say it and she sings it: the reply is dropped, the show starts."
+  }
+}

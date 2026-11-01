@@ -1,0 +1,257 @@
+{
+  "_note": "Stage directions sent as a user text item when the visitor stays silent (tools/live_talk.py), in the language of the visitor's last turn (es/en/ca; a Spanish direction made the model switch an English chat to Spanish, docs/lab-notebook/m5-persona.md). Owner 2026-10-29: if a person stays quiet watching Reachy, Reachy keeps the conversation going; with nobody around it tries to catch attention. Without the camera, silence alone decides (continue x2, then attention). Persona v8 rule 8 and its silent-visitor example match these. 2026-10-30 (owner: replies without sense; the 2B model invents riddles that make no sense, and given a riddle in a stage direction it answers it as if the visitor had asked): the second continue entry '{riddle}' makes live_talk.py say a riddle from 'riddles' itself (straight to the voice, a different one each time per session) and add it to the conversation as Reachy's words with the solution in brackets, so the model can tell a right guess (docs/lab-notebook/m5-repeat.md). Spanish says 'noche de muertos' (the Spanish voice mispronounces Halloween). 'say:' lines are spoken word for word by tools/live_talk.py with no model: Gemma garbles Catalan even when told to copy a sentence (2 of 11 exact, 2026-10-31), and improvised lines unfit for children there. 2026-10-31 (owner: call people by what they wear, like «¡Ey tú, el del jersey marrón!'): colour_call is spoken word for word to someone quiet in front of her, with the colour of their chest from the camera (tools/presence.py clothes). «que vas de» because a colour cannot tell a jersey from a costume, or a boy from a girl. The colour is never logged.",
+  "continue": {
+    "es": [
+      "(El visitante sigue delante de ti, callado, mirándote.) Sigue tú la conversación: continúa lo que estabais hablando o hazle una pregunta divertida.",
+      "{riddle}"
+    ],
+    "en": [
+      "(The visitor is still in front of you, quiet, watching you.) Keep the conversation going in English: continue what you were talking about or ask a fun question.",
+      "{riddle}"
+    ],
+    "ca": [
+      "(El visitant continua davant teu, callat, mirant-te.) Continua tu la conversa en català: segueix el que parlàveu o fes-li una pregunta divertida.",
+      "{riddle}"
+    ]
+  },
+  "attention": {
+    "es": [
+      "(Ahora no hay nadie hablando contigo.) Di una sola frase corta y alegre para llamar la atención de quien pase por la puerta: ofrécele una adivinanza.",
+      "(Ahora no hay nadie hablando contigo.) Di una sola frase corta y alegre para llamar la atención de quien pase por la puerta: di que has oído un ruido raro en la oscuridad.",
+      "(Ahora no hay nadie hablando contigo.) Di una sola frase corta y alegre para llamar la atención de quien pase por la puerta: presume de ser la calabaza más valiente de la calle.",
+      "(Ahora no hay nadie hablando contigo.) Di una sola frase corta y alegre para llamar la atención de quien pase por la puerta: di que te aburres y necesitas un visitante valiente."
+    ],
+    "en": [
+      "(Nobody is talking to you now.) Say one short, cheerful sentence in English to catch the attention of whoever passes by the door: offer a riddle.",
+      "(Nobody is talking to you now.) Say one short, cheerful sentence in English to catch the attention of whoever passes by the door: say you heard a strange noise in the dark.",
+      "(Nobody is talking to you now.) Say one short, cheerful sentence in English to catch the attention of whoever passes by the door: boast that you are the bravest pumpkin in the street.",
+      "(Nobody is talking to you now.) Say one short, cheerful sentence in English to catch the attention of whoever passes by the door: say you are bored and need a brave visitor."
+    ],
+    "ca": [
+      "say:Eh, tu! Vols una endevinalla de la nit de morts?",
+      "say:Ssst... he sentit un soroll estrany a la foscor. Algú gosa venir a mirar?",
+      "say:Soc la carbassa més valenta de tot el carrer!",
+      "say:Quin avorriment! Que no hi ha cap visitant valent per aquí?"
+    ]
+  },
+  "arrival": {
+    "es": [
+      "(Acaba de aparecer alguien delante de ti.) Salúdale con una sola frase corta y teatral. Empieza con un «¡buuu!» de mentira y pregúntale de qué va disfrazado.",
+      "(Acaba de aparecer alguien delante de ti.) Salúdale con una sola frase corta en susurros, como si hubiera un fantasma despistado durmiendo cerca.",
+      "(Acaba de aparecer alguien delante de ti.) Salúdale con una sola frase corta: di que llevas toda la noche esperando a alguien tan valiente.",
+      "(Acaba de aparecer alguien delante de ti.) Salúdale con una sola frase corta que empiece con tu risa «¡muajajá!» y pregúntale si se atreve a acercarse.",
+      "(Acaba de aparecer alguien delante de ti.) Salúdale con una sola frase corta y divertida sobre su disfraz, como si te hubiera asustado a ti."
+    ],
+    "en": [
+      "(Someone has just appeared in front of you.) Greet them in one short, theatrical sentence in English: start with a pretend «boo!» and ask what they are dressed as.",
+      "(Someone has just appeared in front of you.) Greet them in one short whispered sentence in English, as if a clumsy ghost were asleep nearby.",
+      "(Someone has just appeared in front of you.) Greet them in one short sentence in English: say you have been waiting all night for someone this brave.",
+      "(Someone has just appeared in front of you.) Greet them in one short sentence in English that starts with your laugh «muahaha!» and ask if they dare come closer.",
+      "(Someone has just appeared in front of you.) Greet them in one short, funny sentence in English about their costume, as if it had scared you."
+    ],
+    "ca": [
+      "say:Buuu! T'he espantat? De què vas disfressat?",
+      "say:Ssst... no facis soroll, que hi ha un fantasma adormit. Hola!",
+      "say:Fa tota la nit que espero algú tan valent com tu!",
+      "say:Muajajà! Què, t'atreveixes a acostar-te una mica?",
+      "say:Ai, quina disfressa! Gairebé m'espantes a mi, i això que soc una carbassa!"
+    ]
+  },
+  "riddles": {
+    "es": [
+      [
+        "Vuelo de noche, duermo de día, y nunca verás plumas en el ala mía. ¿Qué es?",
+        "el murciélago"
+      ],
+      [
+        "Soy redonda y naranja, y esta noche me ponen una vela dentro y una cara sonriente. ¿Qué es?",
+        "la calabaza"
+      ],
+      [
+        "Llevo una sábana blanca y digo «¡buuu!» para asustar. ¿Qué es?",
+        "el fantasma"
+      ],
+      [
+        "Tengo escoba pero no barro, y vuelo por el cielo con mi gato. ¿Qué es?",
+        "la bruja"
+      ],
+      [
+        "Tengo ocho patas y tejo mi casa sin aguja. ¿Qué es?",
+        "la araña"
+      ],
+      [
+        "Soy todo huesos y bailo sin parar cuando sale la luna. ¿Qué es?",
+        "el esqueleto"
+      ],
+      [
+        "Soy redonda y blanca, y de noche alumbro el cielo. ¿Qué es?",
+        "la luna"
+      ],
+      [
+        "Maúllo en el tejado y soy negro como la noche. ¿Qué es?",
+        "el gato negro"
+      ]
+    ],
+    "en": [
+      [
+        "I fly at night, I sleep all day hanging upside down. What is it?",
+        "a bat"
+      ],
+      [
+        "I'm round and orange, and tonight I get a candle inside and a smiley face. What is it?",
+        "a pumpkin"
+      ],
+      [
+        "I wear a white sheet and I say boo. What is it?",
+        "a ghost"
+      ],
+      [
+        "I ride a broom and wear a pointy hat. What is it?",
+        "a witch"
+      ],
+      [
+        "I have eight legs and I spin a web. What is it?",
+        "a spider"
+      ],
+      [
+        "I'm all bones and I love to dance. What is it?",
+        "a skeleton"
+      ]
+    ],
+    "ca": [
+      [
+        "Volo de nit, dormo de dia i em penjo cap per avall. Què és?",
+        "el ratpenat"
+      ],
+      [
+        "Sóc rodona i taronja, i aquesta nit em posen una espelma a dins. Què és?",
+        "la carbassa"
+      ],
+      [
+        "Porto un llençol blanc i dic «uuuh» per espantar. Què és?",
+        "el fantasma"
+      ],
+      [
+        "Vaig amb escombra i barret punxegut. Què és?",
+        "la bruixa"
+      ],
+      [
+        "Tinc vuit potes i teixeixo una teranyina. Què és?",
+        "l'aranya"
+      ],
+      [
+        "Sóc tot ossos i m'agrada ballar. Què és?",
+        "l'esquelet"
+      ]
+    ]
+  },
+  "riddle_intro": {
+    "es": "¿Sabes una adivinanza? ",
+    "en": "Do you want a riddle? ",
+    "ca": "Vols una endevinalla? "
+  },
+  "solution": {
+    "es": "Solución",
+    "en": "Answer",
+    "ca": "Solució"
+  },
+  "arrival_group": {
+    "es": [
+      "(Acaba de aparecer un grupo de personas delante de ti.) Salúdales a todos con una sola frase corta y teatral, sorprendida de ver tantos visitantes.",
+      "(Acaba de aparecer un grupo de personas delante de ti.) Salúdales a todos con una sola frase corta y pregúntales quién es el más valiente del grupo."
+    ],
+    "en": [
+      "(A group of people has just appeared in front of you.) Greet them all in one short, theatrical sentence in English, amazed to see so many visitors.",
+      "(A group of people has just appeared in front of you.) Greet them all in one short sentence in English and ask who is the bravest of the group."
+    ],
+    "ca": [
+      "say:Ui, quanta gent! Quina colla de monstres més simpàtica!",
+      "say:Hola a tothom! Qui és el més valent de la colla?"
+    ]
+  },
+  "stall": {
+    "sorry": {
+      "es": "¡Uy! Se me ha ido el santo al cielo. Dame un momentito, que mientras tanto te pongo una adivinanza.",
+      "ca": "Ui! M'he despistat. Dona'm un momentet, i mentrestant et poso una endevinalla.",
+      "en": "Oops! My pumpkin brain wandered off. Give me a moment, and here is a riddle while we wait."
+    },
+    "answer": {
+      "es": "¡Era {}!",
+      "ca": "Era {}!",
+      "en": "It was {}!"
+    }
+  },
+  "colour_call": {
+    "es": [
+      "¡Ey, tú, que vas de {}! Sí, sí, te estoy mirando a ti. ¿Te acercas?",
+      "¡Psst! ¡Tú, que vas de {}! ¿Te atreves a hablar con una calabaza?",
+      "¡Oye, tú, que vas de {}! ¡Qué bien te queda! Ven, que no muerdo."
+    ],
+    "ca": [
+      "Ei, tu, que vas de {}! Sí, sí, et miro a tu. T'acostes?",
+      "Psst! Tu, que vas de {}! T'atreveixes a parlar amb una carbassa?",
+      "Escolta, tu, que vas de {}! Que bé que et queda! Vine, que no mossego."
+    ],
+    "en": [
+      "Hey you, in the {}! Yes, I'm looking at you. Come closer!",
+      "Psst! You, in the {}! Do you dare to talk to a pumpkin?",
+      "Hey, you in the {}! Looking good! Come here, I don't bite."
+    ]
+  },
+  "colours": {
+    "es": {
+      "black": "negro",
+      "white": "blanco",
+      "grey": "gris",
+      "brown": "marrón",
+      "pink": "rosa",
+      "red": "rojo",
+      "orange": "naranja",
+      "yellow": "amarillo",
+      "green": "verde",
+      "blue": "azul",
+      "purple": "morado"
+    },
+    "ca": {
+      "black": "negre",
+      "white": "blanc",
+      "grey": "gris",
+      "brown": "marró",
+      "pink": "rosa",
+      "red": "vermell",
+      "orange": "taronja",
+      "yellow": "groc",
+      "green": "verd",
+      "blue": "blau",
+      "purple": "lila"
+    },
+    "en": {
+      "black": "black",
+      "white": "white",
+      "grey": "grey",
+      "brown": "brown",
+      "pink": "pink",
+      "red": "red",
+      "orange": "orange",
+      "yellow": "yellow",
+      "green": "green",
+      "blue": "blue",
+      "purple": "purple"
+    }
+  },
+  "look_prompt": {
+    "es": "Eres Calabacita, una calabaza simpática de Halloween. Cuenta lo que ves en esta imagen en una sola frase corta y alegre, en español, empezando por «Veo». Habla solo de la ropa, los disfraces, los objetos y el lugar. Nunca hables de la edad, el cuerpo o la cara de nadie, ni digas quién es.",
+    "ca": "Ets la Carabasseta, una carbassa simpàtica de Halloween. Explica què veus en aquesta imatge en una sola frase curta i alegre, en català, començant per «Veig». Parla només de la roba, les disfresses, els objectes i el lloc. No parlis mai de l'edat, el cos o la cara de ningú, ni diguis qui és.",
+    "en": "You are a friendly Halloween pumpkin. Say what you see in this picture in one short, cheerful sentence in English, starting with «I see». Talk only about clothes, costumes, objects and the place. Never mention anyone's age, body or face, or say who they are."
+  },
+  "look_fail": {
+    "es": "¡Uy! Se me ha empañado el ojo de calabaza. Ahora mismo no veo nada.",
+    "ca": "Ui! Se m'ha entelat l'ull de carbassa. Ara mateix no hi veig res.",
+    "en": "Oops! My pumpkin eye has fogged up. I can't see a thing right now."
+  },
+  "look_line": {
+    "es": "¡A ver qué veo!",
+    "ca": "A veure què veig!",
+    "en": "Let me look!"
+  }
+}

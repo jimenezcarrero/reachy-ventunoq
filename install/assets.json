@@ -1,0 +1,153 @@
+[
+ {
+  "dest": "models/gemma-4-E4B/gemma-4-E4B-it-Q4_0.gguf",
+  "url": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/a69f018d7678a2b9f5e705f8903d6fb29b9b25dc/gemma-4-E4B-it-Q4_0.gguf",
+  "sha256": "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2",
+  "size": 4590807392
+ },
+ {
+  "dest": "models/gemma-4-E4B/mmproj-gemma-4-E4B-it-Q8_0.gguf",
+  "url": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/a69f018d7678a2b9f5e705f8903d6fb29b9b25dc/mmproj-gemma-4-E4B-it-Q8_0.gguf",
+  "sha256": "197f49a93027f9843772bd24a6a9e0be2a32a788de5a3def330e9c585d86edd1",
+  "size": 559874816
+ },
+ {
+  "dest": "models/whisper-base/added_tokens.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/added_tokens.json",
+  "sha256": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1",
+  "size": 34604
+ },
+ {
+  "dest": "models/whisper-base/config.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/config.json",
+  "sha256": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+  "size": 1983
+ },
+ {
+  "dest": "models/whisper-base/generation_config.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/generation_config.json",
+  "sha256": "444b3f636d2fff89dd9ecf549e2a085b61f7ff0fa0246d4628bac6a3b8cc9ba4",
+  "size": 3807
+ },
+ {
+  "dest": "models/whisper-base/merges.txt",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/merges.txt",
+  "sha256": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6",
+  "size": 493869
+ },
+ {
+  "dest": "models/whisper-base/model.safetensors",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/model.safetensors",
+  "sha256": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b",
+  "size": 290403936
+ },
+ {
+  "dest": "models/whisper-base/normalizer.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/normalizer.json",
+  "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
+  "size": 52666
+ },
+ {
+  "dest": "models/whisper-base/preprocessor_config.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/preprocessor_config.json",
+  "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+  "size": 184990
+ },
+ {
+  "dest": "models/whisper-base/special_tokens_map.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/special_tokens_map.json",
+  "sha256": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691",
+  "size": 2194
+ },
+ {
+  "dest": "models/whisper-base/tokenizer.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/tokenizer.json",
+  "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+  "size": 2480466
+ },
+ {
+  "dest": "models/whisper-base/tokenizer_config.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/tokenizer_config.json",
+  "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
+  "size": 282683
+ },
+ {
+  "dest": "models/whisper-base/vocab.json",
+  "url": "https://huggingface.co/openai/whisper-base/resolve/e37978b90ca9030d5170a5c07aadb050351a65bb/vocab.json",
+  "sha256": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9",
+  "size": 835550
+ },
+ {
+  "dest": "models/nanodet/nanodet-plus-m-1.5x-416.onnx",
+  "url": "https://huggingface.co/opencv/object_detection_nanodet/resolve/5bfd47077350a726ad440dd7bd1e1e35e8ebcfb2/object_detection_nanodet_2022nov.onnx",
+  "sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+  "size": 3800954
+ },
+ {
+  "dest": "models/smart-turn/smart-turn-v3.2-cpu.onnx",
+  "url": "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/f766f81d3cfdf7737ac64aad813d91bbfd56bf93/smart-turn-v3.2-cpu.onnx",
+  "sha256": "2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f",
+  "size": 8679182
+ },
+ {
+  "dest": "models/voices/es_ES-sharvard-medium.onnx",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx",
+  "sha256": "40febfb1679c69a4505ff311dc136e121e3419a13a290ef264fdf43ddedd0fb1",
+  "size": 76733615
+ },
+ {
+  "dest": "models/voices/es_ES-sharvard-medium.onnx.json",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json",
+  "sha256": "7438c9b699c72b0c3388dae1b68d3f364dc66a2150fe554a1c11f03372957b2c",
+  "size": 4903
+ },
+ {
+  "dest": "models/voices/es_ES-sharvard-medium.MODEL_CARD",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/es/es_ES/sharvard/medium/MODEL_CARD",
+  "sha256": "37655314d08fe8a0900abc628d3bcbee48ffbdd8fad9306b89525a0ada20fefc",
+  "size": 392
+ },
+ {
+  "dest": "models/voices/ca_ES-upc_ona-medium.onnx",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx",
+  "sha256": "fdb652db8c11a4475527346cf3241cb064d1ba393cf370f3f2ec09a872d118fd",
+  "size": 63201294
+ },
+ {
+  "dest": "models/voices/ca_ES-upc_ona-medium.onnx.json",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/ca/ca_ES/upc_ona/medium/ca_ES-upc_ona-medium.onnx.json",
+  "sha256": "7f76acc9c06f4eda9e6aef2997b75782d97855aab48d4b401eb956a6e655eddc",
+  "size": 4875
+ },
+ {
+  "dest": "models/voices/ca_ES-upc_ona-medium.MODEL_CARD",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/ca/ca_ES/upc_ona/medium/MODEL_CARD",
+  "sha256": "2961b53af17c66971b3ebe3b174566a16ae6e9302997eed111a7d2b1954d31fd",
+  "size": 296
+ },
+ {
+  "dest": "models/voices/en_US-ljspeech-medium.onnx",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
+  "sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+  "size": 63531379
+ },
+ {
+  "dest": "models/voices/en_US-ljspeech-medium.onnx.json",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx.json",
+  "sha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+  "size": 4972
+ },
+ {
+  "dest": "models/voices/en_US-ljspeech-medium.MODEL_CARD",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/5041a7a49ae5b3a0f30e6837769eb03fdbb231bd/en/en_US/ljspeech/medium/MODEL_CARD",
+  "sha256": "fbee1529c89d36b3fe76d7e9f3f832dce17f44900a52d76a9bda735654766b4d",
+  "size": 517
+ },
+ {
+  "dest": "vendor/llama-b11941-bin-linux-arm64-snapdragon.tar.gz",
+  "url": "https://github.com/ggml-org/llama.cpp/releases/download/b11941/llama-b11941-bin-linux-arm64-snapdragon.tar.gz",
+  "sha256": "80671a0627578e40fc49e2d20484a2cb7ec35b7d6c161d811532cd05803bc684",
+  "size": 24717289,
+  "unpack": "vendor"
+ }
+]

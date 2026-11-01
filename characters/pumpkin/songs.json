@@ -1,0 +1,182 @@
+[
+ {
+  "number": 1,
+  "piece": null,
+  "starts": null,
+  "span": null,
+  "beats_a_step": 4,
+  "steps": [
+   "chin_lead",
+   "uh_huh_tilt",
+   "sharp_side_tilt",
+   "headbanger_combo"
+  ],
+  "what": "In the Hall of the Mountain King: sneaking, then wild"
+ },
+ {
+  "number": 2,
+  "piece": null,
+  "starts": null,
+  "span": null,
+  "beats_a_step": 3,
+  "steps": [
+   "pendulum_swing",
+   "head_tilt_roll",
+   "dizzy_spin",
+   "sharp_side_tilt"
+  ],
+  "what": "Danse macabre: a skeleton's waltz"
+ },
+ {
+  "number": 3,
+  "piece": null,
+  "starts": null,
+  "span": null,
+  "beats_a_step": 4,
+  "steps": [
+   "interwoven_spirals",
+   "stumble_and_recover",
+   "dizzy_spin"
+  ],
+  "what": "Toccata: big slow turns on the organ's chords"
+ },
+ {
+  "number": 4,
+  "piece": "bald",
+  "starts": [
+   6,
+   20,
+   60,
+   110,
+   560
+  ],
+  "span": null,
+  "beats_a_step": 4,
+  "steps": [
+   "headbanger_combo",
+   "stumble_and_recover",
+   "polyrhythm_combo",
+   "sharp_side_tilt"
+  ],
+  "what": "Night on Bald Mountain: heavy and stormy"
+ },
+ {
+  "number": 5,
+  "piece": "sabbath",
+  "starts": [
+   230,
+   330,
+   420,
+   500,
+   610
+  ],
+  "span": null,
+  "beats_a_step": 3,
+  "steps": [
+   "groovy_sway_and_roll",
+   "head_tilt_roll",
+   "uh_huh_tilt",
+   "pendulum_swing"
+  ],
+  "what": "Witches' Sabbath: a witches' round"
+ },
+ {
+  "number": 6,
+  "piece": "mephisto",
+  "starts": [
+   20,
+   40,
+   70,
+   300,
+   500
+  ],
+  "span": null,
+  "beats_a_step": 3,
+  "steps": [
+   "dizzy_spin",
+   "side_to_side_sway",
+   "sharp_side_tilt",
+   "chicken_peck"
+  ],
+  "what": "Mephisto Waltz: the devil's fiddle"
+ },
+ {
+  "number": 7,
+  "piece": "fire",
+  "starts": [
+   18,
+   30,
+   60,
+   100,
+   150
+  ],
+  "span": null,
+  "beats_a_step": 4,
+  "steps": [
+   "simple_nod",
+   "polyrhythm_combo",
+   "chin_lead",
+   "neck_recoil"
+  ],
+  "what": "Ritual Fire Dance: pecks and sparks"
+ },
+ {
+  "number": 8,
+  "piece": "funeral",
+  "starts": [
+   8,
+   30,
+   60,
+   380,
+   420
+  ],
+  "span": null,
+  "beats_a_step": 4,
+  "steps": [
+   "pendulum_swing",
+   "groovy_sway_and_roll",
+   "simple_nod"
+  ],
+  "what": "Chopin's funeral march: a slow sad sway"
+ },
+ {
+  "number": 9,
+  "piece": "mars",
+  "starts": [
+   10,
+   30,
+   60,
+   90,
+   400
+  ],
+  "span": null,
+  "beats_a_step": 4,
+  "steps": [
+   "neck_recoil",
+   "headbanger_combo",
+   "side_to_side_sway",
+   "interwoven_spirals"
+  ],
+  "what": "Mars: the war march"
+ },
+ {
+  "number": 10,
+  "piece": "lacrimosa",
+  "starts": null,
+  "span": [
+   3.0,
+   107.0
+  ],
+  "beats_a_step": 2,
+  "steps": [
+   "head_tilt_roll",
+   "pendulum_swing",
+   "uh_huh_tilt",
+   "groovy_sway_and_roll",
+   "dizzy_spin",
+   "sharp_side_tilt",
+   "interwoven_spirals"
+  ],
+  "what": "Lacrimosa: from the opening through both great swells of the choir"
+ }
+]
