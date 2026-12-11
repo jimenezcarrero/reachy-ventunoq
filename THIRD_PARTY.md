@@ -36,6 +36,7 @@ Per-file origin and hashes are in `characters/pumpkin/sounds/sounds.json`.
 | `ca_ES-upc_ona-medium` | Catalan | CC BY-SA 3.0 ES |
 | `en_US-ljspeech-medium` | English | public domain (LJ Speech) |
 | [ArduinoGraphics](https://github.com/arduino-libraries/ArduinoGraphics) 1.1.4 | the 5x7 font on the matrix, built with the sketch | MPL-2.0 |
+| [Reachy Mini Christmas dances](https://huggingface.co/datasets/andito/reachy-mini-christmas-dances) @8e17ab4 | the Christmas tree's ten carols and their dances (`tools/get_carols.py`, `characters/christmas/carols.json`) | none declared: fetched for your own use, never stored here |
 
 `piper-tts` is GPL and `tts_shim.py` imports it. This repository does not ship it, but if you distribute a ready-made image or bundle with Piper inside, the GPL applies to that bundle.
 
@@ -62,7 +63,7 @@ The video in `docs/video/` was filmed in a room while she played them, so it con
 
 ## The costume
 
-Calabacita wears my remix of [Pollen Robotics' Halloween skin](https://github.com/pollen-robotics/reachy-mini-skins/tree/main/pumpkin), with a more realistic texture and improved wings and mask. This repository holds no costume files and only links to the original. Print it from their repository and check its terms there.
+Calabacita wears my remix of [Pollen Robotics' Halloween skin](https://github.com/pollen-robotics/reachy-mini-skins/tree/main/pumpkin), with a more realistic texture and improved wings and mask. This repository holds no costume files and only links to the original. Print it from their repository and check its terms there. The Christmas tree character is made for Pollen's [Christmas tree skin](https://github.com/pollen-robotics/reachy-mini-skins/tree/main/Christmas_Tree_Skin), CC BY-NC 4.0, also only linked.
 
 ## Names
 

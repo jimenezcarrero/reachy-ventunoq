@@ -27,6 +27,9 @@ LOGS=$P/logs/service
 SESSION_MIN=${SESSION_MIN:-60}
 export CHARACTER=${CHARACTER:-pumpkin}
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1  # models and moves from disk only, once installed
+# a character without conversation (the Christmas tree: "engine": "clock" in its stage.json) has its own, simpler supervisor
+python3 -c "import json,sys; sys.exit(json.load(open(sys.argv[1])).get('engine') != 'clock')" "$P/characters/$CHARACTER/stage.json" 2>/dev/null &&
+    exec "$P/backend/clock_supervisor.sh"
 mkdir -p "$LOGS" "$P/run"
 LED_PID=""
 TALK_PID=""

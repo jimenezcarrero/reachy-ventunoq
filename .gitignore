@@ -1,9 +1,9 @@
 # built by install/setup.sh
-.venv/
-.venv-s2s/
+/.venv
+/.venv-s2s
 upstream/
 vendor/
-models/
+/models
 __pycache__/
 *.pyc
 # what she is doing right now, and metadata-only logs
@@ -13,3 +13,5 @@ logs/
 characters/*/sounds/**/dance_*.wav
 *.part
 *.src
+# the Christmas dance pack is fetched at install (tools/get_carols.py), never kept here
+characters/*/carols/

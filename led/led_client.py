@@ -98,7 +98,8 @@ def follow_stdin(period):
                 state, arg = STATE_BY_NAME[parts[0]], int(parts[1]) if len(parts) > 1 else 0
         try:
             if client.send_state(state, arg) == -1:  # a sketch older than this state: a rejected call is no heartbeat
-                client.send_state(STATE_BY_NAME["THINKING" if state == STATE_BY_NAME["LOOKING"] else "GREETING"], 0)
+                fallback = "THINKING" if state == STATE_BY_NAME.get("LOOKING") else "GREETING"
+                client.send_state(STATE_BY_NAME.get(fallback, STATE_BY_NAME["IDLE"]), 0)
         except Exception as e:  # noqa: BLE001 - keep following; the sketch shows HOST_STALE meanwhile
             fails += 1
             if fails in (1, 10, 100):

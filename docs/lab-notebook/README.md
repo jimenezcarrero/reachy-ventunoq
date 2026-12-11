@@ -23,3 +23,4 @@ Reading guide:
 | [m11-chatter](m11-chatter.md) | Several people talking at once |
 | [m12-look](m12-look.md) | «¿Qué ves?», beat-matched dances, the Lacrimosa |
 | [m13-publish](m13-publish.md) | Rebuilding it as this repository, tested on the robot before publishing |
+| [m14-christmas](m14-christmas.md) | The Christmas tree: carols on the hour, the dance pack fitted to the skin, ears for «canta» |

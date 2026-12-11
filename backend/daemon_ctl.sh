@@ -3,8 +3,10 @@
 # The launcher starts the real daemon as a child process: killing the launcher leaves the daemon running (seen
 # 2026-10-29, docs/lab-notebook/m5-robot.md). So the PID file holds the process listening on :8000, found after start.
 # Offline: no telemetry (env + ~/.config/reachy_mini/daemon_config.json), no TURN, no dataset checks, no wake-up
-# move on start. On stop the daemon moves the head to its sleep pose (SDK default).
-# usage: daemon_ctl.sh start|stop|status [LOG_DIR]
+# move on start. On stop the daemon moves the head to its sleep pose (SDK default). stop-awake asks it to stop where it
+# is (POST /api/daemon/stop?goto_sleep=false), for a costume the sleep pose would hit (the Christmas tree's stars: the
+# SDK's sleep antennas are at +-175 degrees); once it reports "stopped", the shutdown on SIGTERM has nothing left to move.
+# usage: daemon_ctl.sh start|stop|stop-awake|status [LOG_DIR]
 set -u
 P=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 PIDF=$P/run/daemon.pid
@@ -50,6 +52,18 @@ stop() {
     echo "daemon stopped"
 }
 
+stop_awake() {
+    alive || { rm -f "$PIDF"; echo "daemon not running"; return 0; }
+    curl -s -X POST --max-time 10 "127.0.0.1:8000/api/daemon/stop?goto_sleep=false" >/dev/null
+    for _ in $(seq 20); do
+        s=$(curl -s --max-time 2 127.0.0.1:8000/api/daemon/status | python3 -c "import json,sys; print(json.load(sys.stdin).get('state'))" 2>/dev/null)
+        [ "$s" = stopped ] && break
+        sleep 0.5
+    done
+    [ "$s" = stopped ] || echo "daemon did not report stopped (state: ${s:-none}); stopping it anyway" >&2
+    stop
+}
+
 status() {
     alive || { echo "daemon down"; return 0; }
     # summary only: the full status includes the robot's hardware id
@@ -59,6 +73,7 @@ status() {
 case "${1:-}" in
     start) start ;;
     stop) stop ;;
+    stop-awake) stop_awake ;;
     status) status ;;
-    *) echo "usage: $0 start|stop|status [LOG_DIR]" >&2; exit 2 ;;
+    *) echo "usage: $0 start|stop|stop-awake|status [LOG_DIR]" >&2; exit 2 ;;
 esac

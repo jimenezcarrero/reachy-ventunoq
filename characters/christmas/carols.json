@@ -1,0 +1,41 @@
+{
+ "_note": "Pinned by tools/get_carols.py --record. The pack declares no licence: fetched at install, never committed.",
+ "repo": "andito/reachy-mini-christmas-dances",
+ "revision": "8e17ab4462a43f6e8d180fd43553490b17724fcb",
+ "files": {
+  "beat_check.json": "d58a47925d4f4bf0401e1ba5b41aa7814d521b68eab3d6e153752fdfdd9f18e6",
+  "beat_check.wav": "5a614e54ed035ca2ece8664a998333c42dce0d32d56a3132f99c3ee39b883c18",
+  "deck_the_halls.json": "8b2fcaa38ced46256efe8abe51ee5c5bf9982777cf96059765b932472622d0ff",
+  "deck_the_halls.wav": "b508079c1a79582f00690d285c25fc092d1ce461465d257a6bd312d3056a859c",
+  "good_king_wenceslas.json": "21b98ca02c6887c5b02485a0a46e171a5f1b0194056cd404d2eb1c3b424e63e5",
+  "good_king_wenceslas.wav": "4e152ee888756a8e98a4d9e6e79fe9a1b73cdd0d979913c57e41230d4d8e921e",
+  "jingle_bells.json": "1cb2dcc362c0cd2ba36ec59767e32cd46d64482454554c3e8a084ea3296d81d5",
+  "jingle_bells.wav": "931acdad59f5be0da59f2471de7847498fe22594db8fa2984c9b3f3062c151f7",
+  "joy_to_the_world.json": "63246fc53e42ecfae3c8174705242d326995dea8dbb270716c47e34edbb76604",
+  "joy_to_the_world.wav": "8521f090e9f22f3b2717d74c140eafd218201c833f948a3937986178b3e9db92",
+  "o_come_all_ye_faithful.json": "72de55e08d46249be75b3cf871e5c4b65966cf7d302f70e7cc4318a712920fa1",
+  "o_come_all_ye_faithful.wav": "d9ece390f34c2576d8c7179e74cb7cbf2b41953deb50196adb1f805475c92db1",
+  "silent_night.json": "045974fa068ce9ca10fdefd80cc06618d1b2f15ee9f97bf208c9e835694acec7",
+  "silent_night.wav": "41885e834d127de90f0acab3437e6daa6a02f7be8a1cffa1bebfaa026d16bbe8",
+  "the_first_noel.json": "7ac2ea050f6d57f136b7fcfcd273dcfda7f022422b650859bee54dc387d73f06",
+  "the_first_noel.wav": "b08485ea2de44ce9c04f278693de179e6c466b3cef75c80dd6cc0d55c631e4d4",
+  "the_midnight_bell.json": "ed4ce404cef8e7cf56825d27d6ec333a9ffde47f24b2143ddfe2bfd83ebcef99",
+  "the_midnight_bell.wav": "360a517b3c3aaf0f8d6963b6eef754a7015045a8b0341c6a936cf94a58ba2e20",
+  "we_wish_you.json": "a59cd50a6300eb16c025cf3140071dfaa55c859b923e7256135922559e0bd8d9",
+  "we_wish_you.wav": "6135f285d9d32b67e9907850cc7920337c4633b9455495a9ba069d680a28f51b",
+  "what_child_is_this.json": "1bd2533a6ee3b47533f0e585ede56c80bfe2d6ea03a89c63320a38774c9d4806",
+  "what_child_is_this.wav": "ac1eece58aedf3df6fc1034dafbe7d0655eeb79d67313ea1978440991530fed7"
+ },
+ "carols": {
+  "deck_the_halls": "Deck the Halls",
+  "good_king_wenceslas": "Good King Wenceslas",
+  "jingle_bells": "Jingle Bells",
+  "joy_to_the_world": "Joy to the World",
+  "o_come_all_ye_faithful": "O Come, All Ye Faithful",
+  "silent_night": "Silent Night",
+  "the_first_noel": "The First Noel",
+  "the_midnight_bell": "The Midnight Bell",
+  "we_wish_you": "We Wish You a Merry Christmas",
+  "what_child_is_this": "What Child Is This?"
+ }
+}

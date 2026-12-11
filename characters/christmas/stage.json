@@ -1,0 +1,99 @@
+{
+  "_note": "Stagecraft of the Christmas tree, read by tools/carol_clock.py at start. limits: NOT MEASURED YET (2026-12-11): small starting values for the first moves in Pollen's Christmas tree skin, to widen on the real robot with the owner watching (head relative to the body, so the skirt that turns with her is the frame). antenna_rest_rad: where the two half-stars meet, to measure. rest pose: where she waits and sleeps with the motors off; never the SDK's sleep pose, whose antennas swing to +-175 degrees, into the stars. hours: a carol on the hour from first_hour to last_hour, rung like a clock (strokes = the hour on a 12-hour dial). quiet_hours: gain for those hours' carols. words: what she listens for, in Spanish, Catalan and English; «para» alone is not a stop word, it also means 'for'. A lone 'pro' is how Whisper writes a short Catalan «prou» (synthetic test, 2026-12-11). engine clock: backend/supervisor.sh hands over to backend/clock_supervisor.sh (no model stack). motors_off_between: rest limp between carols, at rest, never at the SDK's sleep pose. dark_gain_max: as the pumpkin's, for a dim room in the evening.",
+  "engine": "clock",
+  "motors_off_between": true,
+  "dark_gain_max": 4.0,
+  "limits": {
+    "roll_deg": [
+      -6.0,
+      6.0
+    ],
+    "pitch_deg": [
+      -8.0,
+      6.0
+    ],
+    "yaw_deg": [
+      -20.0,
+      20.0
+    ],
+    "x_mm": [
+      -4.0,
+      4.0
+    ],
+    "y_mm": [
+      -4.0,
+      4.0
+    ],
+    "z_mm": [
+      -4.0,
+      6.0
+    ],
+    "body_deg": [
+      -30.0,
+      30.0
+    ],
+    "antenna_rest_rad": [
+      0.0,
+      0.0
+    ],
+    "antenna_rad": [
+      [
+        -0.3,
+        0.3
+      ],
+      [
+        -0.3,
+        0.3
+      ]
+    ]
+  },
+  "rest": {
+    "roll_deg": 0.0,
+    "pitch_deg": 0.0,
+    "yaw_deg": 0.0,
+    "z_mm": 0.0,
+    "body_deg": 0.0
+  },
+  "hours": {
+    "first_hour": 8,
+    "last_hour": 22,
+    "strokes": true,
+    "chime_gap_s": 1.6
+  },
+  "gain": 0.7,
+  "quiet_hours": {
+    "8": 0.45,
+    "22": 0.45,
+    "21": 0.6
+  },
+  "on_demand_gap_min": 10,
+  "replace_hourly_within_min": 10,
+  "arrival": {
+    "empty_min": 15,
+    "look_s": 8,
+    "carol": true,
+    "carol_gap_min": 30
+  },
+  "sync": {
+    "audio_out_s": 0.19,
+    "lead_s": 0.0
+  },
+  "led": {
+    "idle_s": 12,
+    "panel_s": 4
+  },
+  "season": {
+    "christmas": "12-25",
+    "reyes": "01-06",
+    "countdown_from": "12-01"
+  },
+  "words": {
+    "sing": "\\b(c[aà]nta(me|nos)?|villancicos?|nadal(a|es)|sing|carols?)\\b",
+    "stop": "\\b(basta|prou|para\\s+(la\\s+)?m[uú]sica|atura(-la)?|stop)\\b|^\\W*pro\\W*$"
+  },
+  "fill_in_after_measuring": [
+    "limits",
+    "rest",
+    "sync.lead_s"
+  ]
+}
