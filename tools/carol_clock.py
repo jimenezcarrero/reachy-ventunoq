@@ -156,6 +156,17 @@ class Calendar:
 
 
 # ---- the robot -------------------------------------------------------------------------------------------------------
+def low_pose():
+    """(head 4x4, None, body yaw) where the head rests limp in the skin (stage rest_low): lowered here before the motors go
+    off, so it never drops, and lifted from here (stage lift_s) when she wakes."""
+    r = STAGE["rest_low"]
+    body = math.radians(STAGE["rest"].get("body_deg", 0.0))
+    head = np.eye(4)
+    head[:3, :3] = rz(body) @ matrix(*np.radians([r["roll_deg"], r["pitch_deg"], r["yaw_deg"]]))
+    head[:3, 3] = rz(body) @ (np.array([r["x_mm"], r["y_mm"], r["z_mm"]]) / 1000)
+    return head, None, body
+
+
 def rest_pose(yaw=0.0, pitch=0.0):
     """(head 4x4, antennas, body yaw rad) of stage.json rest, plus a look in degrees, kept inside the limits."""
     r, L = STAGE["rest"], STAGE["limits"]
@@ -182,12 +193,13 @@ class Robot:
             self.mini.enable_motors()  # every target pinned where it is first: nothing jumps
             self.on = True
             head, _, body = rest_pose()
-            self.goto(head, None, body, REST_S)
+            self.goto(head, None, body, STAGE.get("lift_s", 6.0))  # the skin's weight: a quicker lift lags 12 deg
+            time.sleep(0.3)
             if not self.close_star():  # knocked open meanwhile: the magnets need the slow close, not a goto
                 log("star_open_at_wake")
 
     def goto(self, head, ant, body, seconds):
-        self.mini.goto_target(head, antennas=ant, duration=seconds, body_yaw=body)
+        self.mini.goto_target(head, antennas=ant, duration=seconds, body_yaw=body)  # blocks until the move is done
 
     def open_star(self):
         import star
@@ -209,9 +221,8 @@ class Robot:
 
     def rest(self):
         if self.on:
-            head, _, body = rest_pose()
-            self.goto(head, None, body, REST_S)  # the antennas stay as close_star left them: a goto would yank the magnets
             if STAGE.get("motors_off_between", True):
+                self.goto(*low_pose(), STAGE.get("lower_s", 6.0))  # down to where it rests limp: it never drops
                 self.mini.disable_motors()
                 self.on = False
 

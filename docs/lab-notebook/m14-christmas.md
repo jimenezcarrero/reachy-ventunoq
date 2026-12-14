@@ -53,9 +53,23 @@ The slow pulls above never opened it, and neither did aiming the antennas uprigh
 
 Owner: the star opens for each carol and closes after the bow. `tools/star.py` holds those tested settings (`stage.json` "star"); while dancing each antenna stays between 15° off the star and 30° past upright, and all ten dances fit (calculated). A simulated day opened and closed it at all 16 carols, the one cut by «basta» included, with every pose inside the limits. Then, at the owner's suggestion, the close at the SDK sleep move's pace (its antennas sweep 175° in 2 s): one smooth move to 2° past the star in 2 s, held 1 s. After `star.open_star` opened it 3 of 3 times, that seated it 3 of 3 within 0.35°, in 3.2 s, the halves meeting at 14-53°/s, no harder than the slow close's 22-64°/s: the motors' softness cushions it. It is the default now, with the slow close as the fallback. Not yet tested: a carol with the robot.
 
+## The head in the skin (hardware-tested, 2026-12-14, owner watching, nothing touched)
+
+`tools/skin_limits.py lift`: from where the head rests limp (pitch 27.7° down, x −22 mm, z −44 mm, relative to the body) to upright along a minimum-jerk path, held 4 s, lowered the same way, motors off. Over 3 s it rose 11 mm but did not tip back, and the guard stopped it at 12° of pitch lag. Over 6 s it rose first, lagged up to 10.3°, then tipped back and held upright within 2.4° and 3.2 mm, a little up and low: the skin's weight. Lowered, it ended 0.1 mm from where it started. The clock now lifts the head over 6 s when she wakes (it was 1.2 s) and lowers it over 6 s to that resting pose before the motors go off: before, she would have gone limp upright and the head would have dropped 44 mm. At the owner's request, faster with the guard at 20°: lifts in 4 s and 3 s peaked at 10.7° and 12.4° of pitch lag, were upright by the end of the move without overshoot, and held the same offset; lowering in 4 s and 3 s erred at most 3.8°. Then 2 s: peak lag 14.7°, upright by the end of the move without overshoot, lowering within 4.1°. The clock lifts and lowers in 2 s now.
+
+## The body in the skin (hardware-tested, 2026-12-14, owner watching)
+
+`tools/skin_limits.py turn`: the head lifted, upright on the body, and the body turned in steps, back to straight between them. ±10° and ±20° in 2 s moves and ±30° in 4 s moves each reached within 0.6° and held, the head within 2.5° of upright on the body throughout. The body lags with speed, up to 4° at about 19°/s; a 30° move in 2 s (about 28°/s) passed 5° of lag and the guard stopped it, though nothing was in the way. The ±30° body limit set before the skin arrived is now tested.
+
+## The head on the body (hardware-tested, 2026-12-14, owner watching)
+
+`tools/skin_limits.py head`: the body straight, the head upright, then each direction in growing steps (a move at about 12°/s, held 0.8 s, back upright), each step first checked against the SDK's kinematics. How far the head sat off its target, beyond its usual offset, was recorded at each step. A first pass that stopped at 3° of extra shortfall stopped nearly every direction at its first step: the skin's weight pulls differently in each pose. Without the early stop, every direction ran to its largest step, the shortfall level or growing smoothly to 4-7°, which looked like sag and not contact. A roll to the right first hard-stopped because the head was still swinging from the previous direction; with a 1 s settle before each direction it ran clean.
+
+The owner, watching, saw what the numbers did not: the head touched the skin at the last two pitch-up steps (21° and 24° up) and at the last roll step to one side (21°). A light touch is pushed through without a clear sign in the readings, so the eyes decide. Clean: pitch down to 24°, pitch up to 18°, roll to 18°, yaw to 40° each way. Repeated with the owner naming each touch: looking up, 15° clean and 18° touched (the guard also stopped that move, 10.8° behind); the side tilts clean to 18° both ways, twice. The dance limits sit 3° inside the last clean step: pitch −12° (up) to +21° (down), roll ±15°, yaw ±35° (5° inside 40°).
+
 ## Still to do, on the robot (owner present)
 
-1. With the skin on, small moves to measure the head and body limits, and whether the head can rest limp on the skin overnight.
+1. Head translations (x, y, z) are still the small values set before the skin arrived.
 2. The pack's `beat_check` for `sync.lead_s`; then one carol watched; then the clock.
 3. The ears with real voices, the TV on, and over the music.
 4. Enable the service (`christmas-led` was flashed and made the default App by the owner on 2026-12-12).
