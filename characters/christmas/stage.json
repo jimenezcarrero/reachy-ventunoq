@@ -1,5 +1,5 @@
 {
-  "_note": "Stagecraft of the Christmas tree, read by tools/carol_clock.py at start. limits: NOT MEASURED YET (2026-12-11): small starting values for the first moves in Pollen's Christmas tree skin, to widen on the real robot with the owner watching (head relative to the body, so the skirt that turns with her is the frame). antenna_rest_rad: where the two half-stars meet, to measure. rest pose: where she waits and sleeps with the motors off; never the SDK's sleep pose, whose antennas swing to +-175 degrees, into the stars. hours: a carol on the hour from first_hour to last_hour, rung like a clock (strokes = the hour on a 12-hour dial). quiet_hours: gain for those hours' carols. words: what she listens for, in Spanish, Catalan and English; «para» alone is not a stop word, it also means 'for'. A lone 'pro' is how Whisper writes a short Catalan «prou» (synthetic test, 2026-12-11). engine clock: backend/supervisor.sh hands over to backend/clock_supervisor.sh (no model stack). motors_off_between: rest limp between carols, at rest, never at the SDK's sleep pose. dark_gain_max: as the pumpkin's, for a dim room in the evening.",
+  "_note": "Stagecraft of the Christmas tree, read by tools/carol_clock.py at start. limits: NOT MEASURED YET (2026-12-11): small starting values for the first moves in Pollen's Christmas tree skin, to widen on the real robot with the owner watching (head relative to the body, so the skirt that turns with her is the frame). antenna_rest_rad: where the two half-stars meet, to measure. rest pose: where she waits and sleeps with the motors off; never the SDK's sleep pose, whose antennas swing to +-175 degrees, into the stars. hours: a carol on the hour from first_hour to last_hour, rung like a clock (strokes = the hour on a 12-hour dial). quiet_hours: gain for those hours' carols. words: what she listens for, in Spanish, Catalan and English; «para» alone is not a stop word, it also means 'for'. A lone 'pro' is how Whisper writes a short Catalan «prou» (synthetic test, 2026-12-11). engine clock: backend/supervisor.sh hands over to backend/clock_supervisor.sh (no model stack). motors_off_between: rest limp between carols, at rest, never at the SDK's sleep pose. dark_gain_max: as the pumpkin's, for a dim room in the evening. 2026-12-14, hardware-read with the motors off (daemon without wake-up, then stop-awake): with the skin on and the star closed by its magnets the antennas sit at right +0.376 rad (21.5 deg), left -0.433 rad (-24.8 deg), steady to 0.0015 rad over 2 s; that is antenna_rest_rad. antenna_rad is relative to it and only opens the star (towards upright): further in, the halves push into each other. The limp head rests at pitch 19.6 deg down, z -45 mm, x -13 mm, 1.5 deg of yaw from the body (body yaw -9.2 deg). Second reading (owner lifted the head and let it settle): antennas +0.348 / -0.425 rad, so the star angle repeats to 1.5 deg (rest = the mean of both); the limp head does not repeat (pitch 28.8 vs 19.6 deg down, x -23 vs -13 mm, z -43 vs -45 mm): where it falls depends on how it came down. 2026-12-14, tools/star_contact.py (hardware-tested, antennas only, 3 cycles: open 8 deg, close at 1 deg/s until each antenna stops while its target goes on): the halves touch at +20.18 / -23.91 deg, spread 0.08 / 0.00 deg. That is antenna_rest_rad now; the limp-fall readings above varied by 1.5 deg. 2026-12-14, star_contact.py --separate (hardware-tested, 3 cycles, pulling apart only): the magnets hold the halves together until the target is 4.5 deg (right) and 3.0 deg (left) open; with the target 8 deg open the antennas get 1.7 / 1.2 deg open and stay 6.3 / 6.8 deg short of it; a 5 deg pop in 0.15 s reaches 0.6 / 0.5 deg. The antenna motors are soft by design (P 200, the head's 300), so opening means a motor straining against the magnets for a degree or two. antenna_rad is therefore 0: the star stays closed through every carol, held at contact with no strain. 2026-12-14, star_contact.py --from-open after the owner's full opening (171.5 / 172.8 deg from the star, the skin's limit): the robot closed the star itself. Friction at the antenna bases makes them stick and jump about 2 deg (the 0.8 deg 'touching' rule had stopped the earlier slow close too soon); with up to 6 deg of lag allowed, the magnets took over with about 2 deg to go (46 and 59 deg/s) and seated the halves 1.2 / 0.7 deg further in than that earlier contact. antenna_rest_rad is the seated star: [0.3727, -0.4295] rad. star: 2026-12-14 on the robot, a quick pull to 35 deg past upright in 0.5 s opened the star 3 of 3 times (let go in about 0.5 s, overshoot 2 deg with the brake, about 80 % effort, calculated), where slow steps up to 35 deg had not; the slow close seated it 4 of 4 times (16-22 s, at most 10 % effort). Owner: open antennas for dancing, closed at the end. dance_antenna_rad: absolute [lo, hi] per antenna while it dances, from 15 deg off the star to 30 deg past upright. close_fast_s: owner's idea, the SDK sleep move's pace (its antennas: 175 deg in 2 s, minimum jerk). One smooth move to 2 deg past the star in 2 s, held 1 s, seated the star 3 of 3 times within 0.35 deg in 3.2 s (2026-12-14, after star.open_star opened it 3 of 3), meeting at 14-53 deg/s, against 22-64 deg/s for the slow close: the motors' softness cushions it. The slow close stays as the fallback.",
   "engine": "clock",
   "motors_off_between": true,
   "dark_gain_max": 4.0,
@@ -33,17 +33,17 @@
       30.0
     ],
     "antenna_rest_rad": [
-      0.0,
-      0.0
+      0.3727,
+      -0.4295
     ],
     "antenna_rad": [
       [
-        -0.3,
-        0.3
+        0.0,
+        0.0
       ],
       [
-        -0.3,
-        0.3
+        0.0,
+        0.0
       ]
     ]
   },
@@ -95,5 +95,30 @@
     "limits",
     "rest",
     "sync.lead_s"
-  ]
+  ],
+  "star": {
+    "open_for_carols": true,
+    "open_past_upright_deg": 35.0,
+    "ramp_s": 0.5,
+    "release_deg": 12.0,
+    "brake_deg": 2.0,
+    "give_up_s": 3.0,
+    "close_fast_dps": 5.0,
+    "slow_from_deg": 30.0,
+    "close_dps": 1.0,
+    "close_lag_deg": 6.0,
+    "dance_keep_away_deg": 15.0,
+    "dance_antenna_rad": [
+      [
+        -0.5236,
+        0.1109
+      ],
+      [
+        -0.1677,
+        0.5236
+      ]
+    ],
+    "close_past_deg": 2.0,
+    "close_fast_s": 2.0
+  }
 }

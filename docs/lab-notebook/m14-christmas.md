@@ -41,9 +41,21 @@ The pack's dances, measured from its frames: head yaw up to ±52°, pitch −16 
 
 `characters/christmas/glyphs.py`: the tree, countdown panels, bell, note, greeting, night outline; previews from the same frames. The sketch gained, behind what each character's `glyphs.h` defines: texts picked by arg (carol titles, greetings), the NEXT and DAYS panels drawn from arg, and beats sent by the host that restart the bulbs' flash. Both characters compile for `arduino:zephyr:ventunoq` with no warnings; the pumpkin's build grows 240 bytes and keeps its behaviour. The sketch's `draw_panel`, compiled on the host with the generated header, matches the Python previews pixel for pixel in 7 of 7 cases. Not flashed yet.
 
+## The star (hardware-tested, 2026-12-14, skin on, owner watching)
+
+With the motors off (daemon started without its wake-up, stopped with `stop-awake`, no "Putting Reachy Mini to sleep" in its log), the antennas rest where the magnets leave them, which varied by 1.5° between two settlings, and so did the limp head: 19.6° then 28.8° down. `tools/star_contact.py` measured the contact instead: all motors enabled together (the daemon pins every target first, so nothing jumps), the head and body held and guarded, the antennas opened 8° and closed at 1°/s until each stopped while its target went on. The halves touch at right +20.18°, left −23.91°, spread 0.08° and 0.00° over 3 cycles; none hit the 2° inward cap. That is the tree's rest angle.
+
+`--separate` pulled the halves apart only, 3 cycles. The magnets hold them together until the target is 4.5° (right) and 3.0° (left) open; with the target 8° open the antennas reach 1.7° and 1.2° and stay there; a 5° pop in 0.15 s reaches 0.6° and 0.5°. The antenna motors are soft by design (P 200, the head's 300), so opening the star means a motor straining against the magnets for a degree or two. The star therefore stays closed through every carol, held at contact with no strain; the dances keep their head and body.
+
+## Opening the star after all (hardware-tested, 2026-12-14, owner watching)
+
+The slow pulls above never opened it, and neither did aiming the antennas upright, nor steps of 20 to 35° past upright held 2 s each: the antennas turned 9-10° from the star and stopped there, from about 65 % to about 98 % of the antenna motors' effort (calculated from the lag at their P 200: their current cannot be read here). The owner's hand opens it with each antenna turned 48-56° from the star. Then a single quick pull, the targets 35° past upright within 0.5 s, opened it: 3 of 3 times, letting go in 0.46-0.55 s, 12-18° from the star, peak effort about 80 %, the brake (target put back 2° past the antenna once it is 12° out) holding the overshoot to about 2°. The slow close (5°/s to 30° from the star, then 1°/s with up to 6° of lag through the friction at 9-12°, at most 2° past) seated it 4 of 4 times within 0.44°, in 16.5-22 s, at no more than 10 % effort; the magnets grab with about 2° to go. Earlier, a close from wide open had stopped at 8.5° because a 0.8° "touching" rule took friction for contact.
+
+Owner: the star opens for each carol and closes after the bow. `tools/star.py` holds those tested settings (`stage.json` "star"); while dancing each antenna stays between 15° off the star and 30° past upright, and all ten dances fit (calculated). A simulated day opened and closed it at all 16 carols, the one cut by «basta» included, with every pose inside the limits. Then, at the owner's suggestion, the close at the SDK sleep move's pace (its antennas sweep 175° in 2 s): one smooth move to 2° past the star in 2 s, held 1 s. After `star.open_star` opened it 3 of 3 times, that seated it 3 of 3 within 0.35°, in 3.2 s, the halves meeting at 14-53°/s, no harder than the slow close's 22-64°/s: the motors' softness cushions it. It is the default now, with the slow close as the fallback. Not yet tested: a carol with the robot.
+
 ## Still to do, on the robot (owner present)
 
-1. With the skin on, small moves to measure the limits, the rest pose where the stars meet, and whether the head can rest limp there overnight.
+1. With the skin on, small moves to measure the head and body limits, and whether the head can rest limp on the skin overnight.
 2. The pack's `beat_check` for `sync.lead_s`; then one carol watched; then the clock.
 3. The ears with real voices, the TV on, and over the music.
-4. Flash `christmas-led` and make it the default App (owner's step), then enable the service.
+4. Enable the service (`christmas-led` was flashed and made the default App by the owner on 2026-12-12).

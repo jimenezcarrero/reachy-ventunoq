@@ -56,11 +56,13 @@ class Carol:
         self.ant0 = np.array([x["antennas"] for x in f], float)  # [right, left] rad
         self.fit({})
 
-    def fit(self, limits):
-        """Scale each axis into limits (missing keys: left as recorded). Returns {axis: factor} below 1."""
+    def fit(self, limits, open_antennas=None):
+        """Scale each axis into limits (missing keys: left as recorded). Returns {axis: factor} below 1.
+        open_antennas: absolute [[lo, hi], [lo, hi]] rad for dancing with the star open (stage.json star.dance_antenna_rad):
+        the pack's antenna swings around upright, each side of it scaled on its own, kept as self.ant_open."""
         L = limits or {}
         rest = np.asarray(L.get("antenna_rest_rad", [0.0, 0.0]), float)
-        rel, body, ant = self.rel0.copy(), self.body0.copy(), self.ant0 - rest
+        rel, body, ant = self.rel0.copy(), self.body0.copy(), self.ant0.copy()  # the pack's antennas move around upright (0)
         scales = {}
 
         def squeeze(x, lo_hi, name):
@@ -83,17 +85,29 @@ class Carol:
         if "antenna_rad" in L:
             for k, side in enumerate(("right", "left")):
                 ant[:, k] = squeeze(ant[:, k], L["antenna_rad"][k], f"antenna_{side}")
-        self.rel, self.body, self.ant, self.scales = rel, body, ant + rest, scales
+        self.rel, self.body, self.ant, self.scales = rel, body, ant + rest, scales  # ... ours around where the star closes
+        self.ant_open = None
+        if open_antennas is not None:
+            a = self.ant0.copy()
+            for k in range(2):
+                lo, hi = open_antennas[k]
+                x = a[:, k]
+                up = hi / x.max() if x.max() > hi > 0 else 1.0
+                down = lo / x.min() if x.min() < lo < 0 else 1.0
+                a[:, k] = np.clip(np.where(x > 0, x * min(up, 1.0), x * min(down, 1.0)), lo, hi)
+            self.ant_open = a
         return scales
 
-    def pose(self, t):
-        """(head 4x4 in the world, [right, left] antennas, body yaw rad) at t seconds into the dance (held at both ends)."""
+    def pose(self, t, star_open=False):
+        """(head 4x4 in the world, [right, left] antennas, body yaw rad) at t seconds into the dance (held at both ends).
+        star_open: the antennas dance (ant_open); else they hold the closed star."""
         t = min(max(t, 0.0), float(self.t[-1]))
         i = min(int(np.searchsorted(self.t, t, "right")) - 1, len(self.t) - 2)
         w = (t - self.t[i]) / (self.t[i + 1] - self.t[i])
         rel = self.rel[i] * (1 - w) + self.rel[i + 1] * w
         body = float(self.body[i] * (1 - w) + self.body[i + 1] * w)
-        ant = self.ant[i] * (1 - w) + self.ant[i + 1] * w
+        A = self.ant_open if star_open and self.ant_open is not None else self.ant
+        ant = A[i] * (1 - w) + A[i + 1] * w
         head = np.eye(4)
         r = np.radians(rel[:3])
         head[:3, :3] = rz(body) @ matrix(*r)
@@ -108,13 +122,13 @@ class Carol:
         return out
 
 
-def load(limits=None, kind="carol"):
+def load(limits=None, kind="carol", open_antennas=None):
     """{id: Carol} of the downloaded pack, fitted; kind None for every dance, beat_check included."""
     carols = {}
     for p in sorted((HERE / "carols").glob("*.json")):
         c = Carol(p)
         if kind is None or c.kind == kind:
-            c.fit(limits or {})
+            c.fit(limits or {}, open_antennas)
             carols[c.id] = c
     return carols
 

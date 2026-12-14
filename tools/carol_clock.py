@@ -179,19 +179,38 @@ class Robot:
 
     def wake(self):
         if not self.on:
-            self.mini.enable_motors()
+            self.mini.enable_motors()  # every target pinned where it is first: nothing jumps
             self.on = True
-            self.goto(*rest_pose(), REST_S)
+            head, _, body = rest_pose()
+            self.goto(head, None, body, REST_S)
+            if not self.close_star():  # knocked open meanwhile: the magnets need the slow close, not a goto
+                log("star_open_at_wake")
 
     def goto(self, head, ant, body, seconds):
         self.mini.goto_target(head, antennas=ant, duration=seconds, body_yaw=body)
+
+    def open_star(self):
+        import star
+        return star.open_star(self.mini, STAGE)
+
+    def close_star(self):
+        """The fast close (the SDK sleep move's pace: one smooth move in close_fast_s), and the slow close if it did not seat."""
+        import star
+        if star.is_closed(self.mini, STAGE):
+            return True
+        S = STAGE["star"]
+        if star.close_star_fast(self.mini, STAGE, duration=S.get("close_fast_s", 2.0), past_deg=S.get("close_past_deg", 2.0)):
+            return True
+        log("star_fast_close_missed")
+        return star.close_star(self.mini, STAGE)
 
     def frame(self, head, ant, body):
         self.mini.set_target(head=head, antennas=ant, body_yaw=body)
 
     def rest(self):
         if self.on:
-            self.goto(*rest_pose(), REST_S)
+            head, _, body = rest_pose()
+            self.goto(head, None, body, REST_S)  # the antennas stay as close_star left them: a goto would yank the magnets
             if STAGE.get("motors_off_between", True):
                 self.mini.disable_motors()
                 self.on = False
@@ -207,10 +226,21 @@ class SimRobot:
     """Checks every commanded pose against the limits, relative to the body, as the skin sees it."""
 
     def __init__(self):
-        self.on, self.frames, self.outside, self.peaks = False, 0, 0, {}
+        self.on, self.frames, self.outside, self.peaks, self.star_open = False, 0, 0, {}, False
+        self.opens = self.closes = 0
 
     def wake(self):
         self.on = True
+
+    def open_star(self):
+        self.star_open, self.opens = True, self.opens + 1
+        return True
+
+    def close_star(self):
+        if self.star_open:
+            self.closes += 1
+        self.star_open = False
+        return True
 
     def goto(self, head, ant, body, seconds):
         self.frame(head, ant, body)
@@ -226,14 +256,20 @@ class SimRobot:
             self.outside += not (lo - 0.01 <= v <= hi + 0.01)
             a, b = self.peaks.get(k, (v, v))
             self.peaks[k] = (min(a, v), max(b, v))
-        rest = L.get("antenna_rest_rad", [0, 0])
-        for k in range(2):
-            lo, hi = L["antenna_rad"][k]
-            self.outside += not (lo - 0.01 <= ant[k] - rest[k] <= hi + 0.01)
+        if ant is not None:
+            rest = L.get("antenna_rest_rad", [0, 0])
+            for k in range(2):
+                if self.star_open:  # dancing: absolute range, never near the star
+                    lo, hi = STAGE["star"]["dance_antenna_rad"][k]
+                    self.outside += not (lo - 1e-4 <= ant[k] <= hi + 1e-4)
+                else:
+                    lo, hi = L["antenna_rad"][k]
+                    self.outside += not (lo - 0.01 <= ant[k] - rest[k] <= hi + 0.01)
         self.frames += 1
 
     def rest(self):
-        self.frame(*rest_pose())
+        head, _, body = rest_pose()
+        self.frame(head, None, body)
         self.on = False
 
     def close(self):
@@ -445,7 +481,8 @@ class Tree:
         self.a, self.sim = a, bool(a.sim)
         self.clock = SimClock(dt.datetime.fromisoformat(a.sim)) if self.sim else Clock()
         self.cal = Calendar(STAGE)
-        self.carols = load(STAGE["limits"])
+        star_cfg = STAGE.get("star", {})
+        self.carols = load(STAGE["limits"], open_antennas=star_cfg.get("dance_antenna_rad") if star_cfg.get("open_for_carols") else None)
         self.beats = carol_beats(self.carols)
         self.led = Led(self.sim)
         if self.sim:
@@ -559,10 +596,14 @@ class Tree:
                 self.clock.sleep(TICK_S)
             if cut:
                 break
+        opened = False
         if not cut:
             title = TITLES.index(cid)
             self.led.set("CAROL", title)
-            self.robot.goto(*carol.pose(0.0), GOTO_FIRST_S)
+            if STAGE.get("star", {}).get("open_for_carols"):
+                opened = self.robot.open_star()
+                log("star_open", ok=opened)
+            self.robot.goto(*carol.pose(0.0, opened), GOTO_FIRST_S)
             proc, t0 = self.sound.play(carol.wav, gain)
             t_sound = (t0 if t0 is not None else self.clock.mono()) + STAGE["sync"]["audio_out_s"]
             lead, beats, bi = STAGE["sync"].get("lead_s", 0.0), self.beats.get(cid, []), 0
@@ -580,7 +621,7 @@ class Tree:
                     cut = "signal"
                 if cut:
                     break
-                self.robot.frame(*carol.pose(max(t + lead, 0.0)))
+                self.robot.frame(*carol.pose(max(t + lead, 0.0), opened))
                 while bi < len(beats) and beats[bi] <= t:
                     self.led.set("CAROL", title + 1000 * (1 + bi % 2))
                     bi += 1
@@ -590,6 +631,11 @@ class Tree:
             seconds = round(self.clock.mono() - t_sound, 1)
         else:
             seconds = 0.0
+        if opened and cut != "robot":
+            head, ant, body = carol.pose(carol.seconds, True)
+            self.robot.goto(head, None, body, REST_S)  # the bow's head first, then the star
+            closed = self.robot.close_star()
+            log("star_close", ok=closed)
         self.robot.rest()
         self.last_carol = self.clock.mono()
         self.played.append((started.strftime("%H:%M"), cid, reason, cut))
@@ -720,6 +766,7 @@ def main():
     code = tree.run()
     if tree.sim:
         print(json.dumps({"played": tree.played, "frames": tree.robot.frames, "outside_limits": tree.robot.outside,
+                          "star_opens": tree.robot.opens, "star_closes": tree.robot.closes,
                           "led": {k: sorted(v)[:12] for k, v in tree.led.seen.items()},
                           "peaks": {k: [round(v[0], 1), round(v[1], 1)] for k, v in tree.robot.peaks.items()}}))
     return code
