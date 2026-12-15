@@ -17,6 +17,7 @@ stage.json "rest", and the supervisor stops the daemon with goto_sleep=false. Lo
 Exit 3: the robot stopped answering. Exit 0: the sleep flag (run/sleep) or SIGTERM, after resting.
 
 usage: carol_clock.py [--mute] [--no-eyes] [--no-ears]
+       carol_clock.py --play jingle_bells [--strokes 1] [--no-eyes --no-ears]   (one carol now, then exit: a test)
        carol_clock.py --sim 2026-12-24T07:50 [--sim-hours 16] [--events events.json]   (no robot, sound or LED)
 """
 
@@ -167,6 +168,12 @@ def low_pose():
     return head, None, body
 
 
+def rel_of(head, body):
+    """[roll, pitch, yaw deg, x, y, z mm] of a world head pose relative to the body, rounded."""
+    r = np.degrees(euler(rz(-body) @ head[:3, :3]))
+    return np.concatenate([r, rz(-body) @ head[:3, 3] * 1000]).round(1).tolist()
+
+
 def rest_pose(yaw=0.0, pitch=0.0):
     """(head 4x4, antennas, body yaw rad) of stage.json rest, plus a look in degrees, kept inside the limits."""
     r, L = STAGE["rest"], STAGE["limits"]
@@ -191,7 +198,7 @@ class Robot:
     def wake(self):
         if not self.on:
             self.mini.enable_motors()  # every target pinned where it is first: nothing jumps
-            self.on = True
+            self.on, self.low = True, False
             head, _, body = rest_pose()
             self.goto(head, None, body, STAGE.get("lift_s", 6.0))  # the skin's weight: a quicker lift lags 12 deg
             time.sleep(0.3)
@@ -200,6 +207,11 @@ class Robot:
 
     def goto(self, head, ant, body, seconds):
         self.mini.goto_target(head, antennas=ant, duration=seconds, body_yaw=body)  # blocks until the move is done
+
+    def measure(self):
+        """(head 4x4, body yaw, [right, left] antennas) where the robot really is."""
+        joints, ant = self.mini.get_current_joint_positions()
+        return np.array(self.mini.get_current_head_pose()), float(joints[0]), list(ant)
 
     def open_star(self):
         import star
@@ -219,10 +231,23 @@ class Robot:
     def frame(self, head, ant, body):
         self.mini.set_target(head=head, antennas=ant, body_yaw=body)
 
+    def center(self):
+        """The head centred and upright on a straight body, antennas left as they are."""
+        if self.on:
+            head, _, body = rest_pose()
+            self.goto(head, None, body, STAGE.get("center_s", 1.5))
+            self.low = False
+
+    def lower(self):
+        """The head down to where it rests limp in the skin, motors still on."""
+        if self.on and not getattr(self, "low", False):
+            self.goto(*low_pose(), STAGE.get("lower_s", 2.0))
+            self.low = True
+
     def rest(self):
         if self.on:
             if STAGE.get("motors_off_between", True):
-                self.goto(*low_pose(), STAGE.get("lower_s", 6.0))  # down to where it rests limp: it never drops
+                self.lower()  # down to where it rests limp: it never drops
                 self.mini.disable_motors()
                 self.on = False
 
@@ -247,6 +272,16 @@ class SimRobot:
         self.star_open, self.opens = True, self.opens + 1
         return True
 
+    def lower(self):
+        pass  # the resting pose is below the dance limits on purpose: not a dance frame
+
+    def center(self):
+        head, _, body = rest_pose()
+        self.frame(head, None, body)
+
+    def measure(self):
+        return (*self.last, self.last_ant)
+
     def close_star(self):
         if self.star_open:
             self.closes += 1
@@ -257,6 +292,7 @@ class SimRobot:
         self.frame(head, ant, body)
 
     def frame(self, head, ant, body):
+        self.last, self.last_ant = (head, body), (ant if ant is not None else [0.0, 0.0])
         L = STAGE["limits"]
         rel = np.degrees(euler(rz(-body) @ head[:3, :3]))
         xyz = rz(-body) @ head[:3, 3] * 1000
@@ -495,6 +531,21 @@ class Tree:
         star_cfg = STAGE.get("star", {})
         self.carols = load(STAGE["limits"], open_antennas=star_cfg.get("dance_antenna_rad") if star_cfg.get("open_for_carols") else None)
         self.beats = carol_beats(self.carols)
+        star_cfg = STAGE.get("star", {})
+        if star_cfg.get("open_for_carols") and star_cfg.get("antennas") == "beats":
+            from carol_moves import beat_antennas
+            for cid, c in self.carols.items():
+                c.ant_open = beat_antennas(c, self.beats.get(cid, []), star_cfg)
+        elif star_cfg.get("open_for_carols") and star_cfg.get("antennas") == "notes":
+            from carol_moves import note_antennas
+            notes = carol_notes(self.carols)
+            for cid, c in self.carols.items():
+                c.ant_open = note_antennas(c, notes.get(cid, []), self.beats.get(cid, []), star_cfg)
+        elif star_cfg.get("open_for_carols") and star_cfg.get("antennas") == "melody":
+            from carol_moves import note_antennas
+            melodies = carol_melodies(self.carols)
+            for cid, c in self.carols.items():
+                c.ant_open = note_antennas(c, melodies.get(cid, []), self.beats.get(cid, []), star_cfg)
         self.led = Led(self.sim)
         if self.sim:
             self.robot, self.sound = SimRobot(), SimSound()
@@ -514,6 +565,7 @@ class Tree:
         self.misses, self.robot_t = 0, -1e9
         self.played = []
         self.stopping = False
+        self.rec, self.rec_ticks = ([] if getattr(a, "record", None) else None), []
 
     # -- helpers --
     def clock_ok(self):
@@ -593,7 +645,7 @@ class Tree:
         carol = self.carols[cid]
         started = self.clock.now()
         hour = started.hour
-        gain = self.cal.gain(hour)
+        gain = self.a.gain if getattr(self.a, "gain", None) else self.cal.gain(hour)
         log("carol_start", carol=cid, reason=reason, strokes=strokes, gain=gain)
         self.robot.wake()
         cut = None
@@ -632,7 +684,14 @@ class Tree:
                     cut = "signal"
                 if cut:
                     break
-                self.robot.frame(*carol.pose(max(t + lead, 0.0), opened))
+                frame = carol.pose(max(t + lead, 0.0), opened)
+                self.robot.frame(*frame)
+                if self.rec is not None and (n_tick := len(self.rec_ticks)) % 5 == 0:
+                    hm, bm, am = self.robot.measure()
+                    self.rec.append((round(t, 2), rel_of(frame[0], frame[2]), rel_of(hm, bm),
+                                     round(math.degrees(frame[2]), 1), round(math.degrees(bm), 1),
+                                     np.degrees(frame[1]).round(1).tolist(), np.degrees(am).round(1).tolist()))
+                self.rec_ticks.append(0)
                 while bi < len(beats) and beats[bi] <= t:
                     self.led.set("CAROL", title + 1000 * (1 + bi % 2))
                     bi += 1
@@ -643,8 +702,7 @@ class Tree:
         else:
             seconds = 0.0
         if opened and cut != "robot":
-            head, ant, body = carol.pose(carol.seconds, True)
-            self.robot.goto(head, None, body, REST_S)  # the bow's head first, then the star
+            self.robot.center()  # the head centred and upright, the star closes at the top, then the head goes down (owner)
             closed = self.robot.close_star()
             log("star_close", ok=closed)
         self.robot.rest()
@@ -738,6 +796,59 @@ class Tree:
             self.led.close()
 
 
+def carol_melodies(carols):
+    """{id: [(seconds, strength 1.0)]}: one stroke per melody note (tools/carol_melody.py: written scores, else the notes
+    heard in the top voice). Cached in run/ for the heard ones (the written ones are quick)."""
+    import carol_melody
+
+    cache_p = RUN / "carol_melodies.json"
+    try:
+        cache = json.loads(cache_p.read_text())
+    except (OSError, ValueError):
+        cache = {}
+    out = {}
+    for cid, c in carols.items():
+        key = f"{cid}:{c.wav.stat().st_size}:{(character.DIR / 'melodies.json').stat().st_mtime_ns}"
+        if key not in cache:
+            cache[key] = [(t, 1.0) for t, _, _ in carol_melody.melody_notes(cid, c.wav)]
+        out[cid] = cache[key]
+    RUN.mkdir(exist_ok=True)
+    cache_p.write_text(json.dumps(cache))
+    return out
+
+
+def carol_notes(carols, min_gap_s=0.16):
+    """The notes of each carol: [(seconds from the music's start, strength 0..1)], from the attacks in its own audio
+    (tools/beat_map.py onset strength), at least min_gap_s apart (the antennas cannot strike faster). Cached in run/."""
+    from beat_map import FPS, onsets
+
+    cache_p = RUN / "carol_notes.json"
+    try:
+        cache = json.loads(cache_p.read_text())
+    except (OSError, ValueError):
+        cache = {}
+    out = {}
+    for cid, c in carols.items():
+        key = f"{cid}:{c.wav.stat().st_size}:{min_gap_s}"
+        if key not in cache:
+            with wave.open(str(c.wav)) as w:
+                rate = w.getframerate()
+                x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+            env = np.asarray(onsets(x, rate), float)
+            thr = np.median(env) + 2.0 * np.median(np.abs(env - np.median(env)))  # well above the background
+            top = np.percentile(env, 99.5) or 1.0
+            peaks = [i for i in range(1, len(env) - 1) if env[i] > thr and env[i] >= env[i - 1] and env[i] > env[i + 1]]
+            notes = []
+            for i in sorted(peaks, key=lambda i: -env[i]):  # strongest first, so a weak echo never hides a note
+                if all(abs(i - j) / FPS >= min_gap_s for j, _ in notes):
+                    notes.append((i, min(float(env[i] / top), 1.0)))
+            cache[key] = [(round(i / FPS, 3), round(s, 2)) for i, s in sorted(notes)]
+        out[cid] = cache[key]
+    RUN.mkdir(exist_ok=True)
+    cache_p.write_text(json.dumps(cache))
+    return out
+
+
 def carol_beats(carols):
     """Beat times (s from the music's start) of each carol, from its own audio and bpm: tools/beat_map.py, cached in run/."""
     from beat_map import FPS, onsets, track
@@ -772,8 +883,40 @@ def main():
     ap.add_argument("--sim-hours", type=float, default=16.0)
     ap.add_argument("--sim-tick", type=float, default=1.0)
     ap.add_argument("--events", help="simulated words, presence and clock losses (see SimSenses)")
+    ap.add_argument("--play", help="play this carol now, then exit (a test with someone watching)")
+    ap.add_argument("--strokes", type=int, default=1, help="--play: strokes of the bell first")
+    ap.add_argument("--gain", type=float, default=None, help="--play: music level instead of the hour's (stage gain, quiet_hours)")
+    ap.add_argument("--record", help="--play: write the commanded and measured head, relative to the body, 10 times a second, here")
+    ap.add_argument("--first", help="--play all: start with this carol")
     a = ap.parse_args()
     tree = Tree(a)
+    if a.play:
+        ids = sorted(tree.carols) if a.play == "all" else a.play.split(",")
+        if a.play == "all" and a.first:
+            ids = [a.first] + [i for i in ids if i != a.first]
+        missing = [i for i in ids if i not in tree.carols]
+        if missing:
+            raise SystemExit(f"no carol {missing}: {sorted(tree.carols)}")
+        cut = None
+        try:
+            for k, cid in enumerate(ids):
+                tree.bag, tree.rec, tree.rec_ticks = [cid], ([] if a.record else None), []
+                cut = tree.perform("test", a.strokes if k == 0 else 0)
+                if a.record:
+                    out = Path(a.record if len(ids) == 1 else f"{a.record}-{cid}.json")
+                    out.write_text(json.dumps({"carol": cid, "columns": "music s, commanded rel, measured rel (roll, pitch down +,"
+                                               " yaw deg, x, y, z mm), body commanded, body measured deg, antennas commanded,"
+                                               " antennas measured deg", "rows": tree.rec}))
+                if cut:
+                    break
+        finally:
+            tree.robot.close()
+            tree.led.set("IDLE")
+            tree.led.close()
+        if tree.sim:
+            print(json.dumps({"played": tree.played, "frames": tree.robot.frames, "outside_limits": tree.robot.outside,
+                              "star_opens": tree.robot.opens, "star_closes": tree.robot.closes}))
+        return 0 if cut is None else 1
     code = tree.run()
     if tree.sim:
         print(json.dumps({"played": tree.played, "frames": tree.robot.frames, "outside_limits": tree.robot.outside,

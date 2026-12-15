@@ -52,6 +52,7 @@ def fetch():
         data = get(f"https://huggingface.co/datasets/{pin['repo']}/resolve/{pin['revision']}/{name}")
         if hashlib.sha256(data).hexdigest() != sha:
             raise SystemExit(f"{name}: sha256 does not match carols.json")
+        out.parent.mkdir(parents=True, exist_ok=True)  # the pack's score file lives in source/carols/
         part = out.with_suffix(out.suffix + ".part")
         part.write_bytes(data)
         part.replace(out)

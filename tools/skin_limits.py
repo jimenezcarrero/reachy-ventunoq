@@ -39,6 +39,11 @@ TICK_S, HOLD_S, BODY_GUARD_DEG = 0.02, 4.0, 2.0
 TURN_S, TURN_HOLD_S = 2.0, 1.0
 HEAD_BASE_S, HEAD_HOLD_S, HEAD_DPS = 1.5, 0.8, 12.0
 CONTACT_DEG, CONTACT_MM, HARD_DEG = 3.0, 4.0, 10.0
+# combinations that lower a cheek and swing it forward over the front of the body (seen in a carol, 2026-12-14): the side
+# tilt held, the turn in steps. name: (held {axis: degrees}, axis, sign, steps). Roll - = towards her left shoulder.
+HEAD_COMBOS = {
+    "left cheek: tilt 15 to her left, turn to her right": ({0: -15.0}, 2, -1, [5, 10, 15, 20, 25]),
+    "right cheek: tilt 15 to her right, turn to her left": ({0: 15.0}, 2, +1, [5, 10, 15, 20, 25])}
 HEAD_STEPS = {  # axis index in rel_pose, sign, steps in degrees
     "pitch down": (1, +1, [3, 6, 9, 12, 15, 18, 21, 24]), "pitch up": (1, -1, [3, 6, 9, 12, 15, 18, 21, 24]),
     "roll right": (0, +1, [3, 6, 9, 12, 15, 18, 21]), "roll left": (0, -1, [3, 6, 9, 12, 15, 18, 21]),
@@ -227,8 +232,11 @@ def head(mini, a, out):
     base = np.mean(errs[len(errs) // 2:], axis=0)
     out["baseline_offset"] = base.round(1).tolist()
     try:
-        for name, (axis, sign, steps) in HEAD_STEPS.items():
-            if a.only and name not in a.only.split(","):
+        plan = ({k: v for k, v in HEAD_COMBOS.items()} if a.combos else
+                {k: ({}, *v) for k, v in HEAD_STEPS.items()})
+        for name, (held_axes, axis, sign, steps) in plan.items():
+            wanted = [x.strip() for x in a.only.split(";" if ";" in a.only else ",") if x.strip()]
+            if wanted and not any(name.startswith(w) for w in wanted):  # by the start of the name (combo names hold commas)
                 continue
             t1 = time.monotonic()  # settle upright first: the last direction may have left the head swinging
             while (t := time.monotonic() - t1) < 1.0:
@@ -236,12 +244,14 @@ def head(mini, a, out):
             last_ok, why = 0.0, "all steps clean"
             for d in [x for x in steps if (not a.up_to or x <= a.up_to) and x >= a.from_deg]:
                 goal = up.copy()
+                for ax, v in held_axes.items():
+                    goal[ax] += v
                 goal[axis] += sign * d
                 j = ik.ik(world(goal, b), body_yaw=b)
                 if j is None or np.any(np.isnan(j)):
                     why = f"{d} deg out of the robot's reach"
                     break
-                seconds = max(0.6, d / HEAD_DPS)
+                seconds = max(0.6, float(np.abs(goal - up)[:3].max()) / HEAD_DPS)
                 hard = move(up, goal, b, b, seconds, f"{name} {d}")
                 if hard is not None:
                     why = f"{d} deg: hard stop during the move, error {hard.round(1).tolist()}"
@@ -282,6 +292,7 @@ def main():
     ap.add_argument("--only", default="", help="head: these directions only, comma-separated (e.g. 'roll right,roll left')")
     ap.add_argument("--up-to", type=float, default=0.0, help="head: steps up to this size only")
     ap.add_argument("--from-deg", type=float, default=0.0, help="head: steps from this size only")
+    ap.add_argument("--combos", action="store_true", help="head: the cheek combinations (HEAD_COMBOS) instead of single axes")
     a = ap.parse_args()
     assert a.seconds >= 2.0, "slowly"
     from reachy_mini import ReachyMini

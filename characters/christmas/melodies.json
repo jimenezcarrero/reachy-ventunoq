@@ -1,0 +1,7 @@
+{
+ "_note": "Melodies of the carols the dance pack has no score for, transcribed by ear for this repository (the tunes are public domain), in the pack's notation: pitch/duration (4 = quarter, 8 = eighth, a dot = dotted), a pitch without a duration keeps the last one, - is a rest. start_beat: the beat (from the start of the audio) where the first note sounds. Checked against the recording's top voice (tools/carol_melody.py check). The antennas strike once per note, left and right in turn.",
+ "jingle_bells": {
+  "bpm": 120, "quarters_per_beat": 1, "beats_per_bar": 4, "start_beat": 8,
+  "melody": "E5/4 E5 E5/2 | E5/4 E5 E5/2 | E5/4 G5 C5/4. D5/8 | E5/1 | F5/4 F5 F5/4. F5/8 | F5/4 E5 E5 E5/8 E5 | E5/4 D5 D5 E5 | D5/2 G5/2 | E5/4 E5 E5/2 | E5/4 E5 E5/2 | E5/4 G5 C5/4. D5/8 | E5/1 | F5/4 F5 F5/4. F5/8 | F5/4 E5 E5 E5/8 E5 | G5/4 G5 F5 D5 | C5/1 | E5/4 E5 E5/2 | E5/4 E5 E5/2 | E5/4 G5 C5/4. D5/8 | E5/1 | F5/4 F5 F5/4. F5/8 | F5/4 E5 E5 E5/8 E5 | E5/4 D5 D5 E5 | D5/2 G5/2 | E5/4 E5 E5/2 | E5/4 E5 E5/2 | E5/4 G5 C5/4. D5/8 | E5/1 | F5/4 F5 F5/4. F5/8 | F5/4 E5 E5 E5/8 E5 | G5/4 G5 F5 D5 | C5/1"
+ }
+}
