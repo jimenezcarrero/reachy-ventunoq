@@ -22,6 +22,7 @@ usage: carol_clock.py [--mute] [--no-eyes] [--no-ears]
 """
 
 import argparse
+import collections
 import datetime as dt
 import json
 import math
@@ -58,6 +59,7 @@ WAKE_BEFORE_MIN, SLEEP_AFTER_MIN = 3, 5  # awake from first_hour - 3 min; asleep
 ROBOT_MISSES, ROBOT_LOST_EXIT = 3, 3
 HEARD_S = 1.5  # the note on the matrix, for a word that changes nothing
 GOTO_FIRST_S, REST_S = 1.5, 1.2
+CENTER_STEP = 5.0  # the most a centring nudge moves, in degrees or mm
 LOOK_EASE, SEE_GAIN, DEADBAND_DEG = 0.25, 0.5, 3.0
 TITLES = sorted(json.loads((character.DIR / "carols.json").read_text())["carols"])  # CAROL arg = index here
 
@@ -174,15 +176,20 @@ def rel_of(head, body):
     return np.concatenate([r, rz(-body) @ head[:3, 3] * 1000]).round(1).tolist()
 
 
-def rest_pose(yaw=0.0, pitch=0.0):
-    """(head 4x4, antennas, body yaw rad) of stage.json rest, plus a look in degrees, kept inside the limits."""
-    r, L = STAGE["rest"], STAGE["limits"]
+def rest_pose(yaw=0.0, pitch=0.0, trim=None):
+    """(head 4x4, antennas, body yaw rad) of stage.json rest, plus a look in degrees, kept inside the limits; trim, a dict
+    like stage center_trim, is added on top (roll/pitch/yaw deg, x/y/z mm)."""
+    r, L = dict(STAGE["rest"]), STAGE["limits"]
+    if trim:
+        for k, v in trim.items():
+            if not k.startswith("_"):
+                r[k] = r.get(k, 0.0) + v
     yaw = float(np.clip(r.get("yaw_deg", 0) + yaw, *L["yaw_deg"]))
     pitch = float(np.clip(r.get("pitch_deg", 0) + pitch, *L["pitch_deg"]))
     body = math.radians(r.get("body_deg", 0.0))
     head = np.eye(4)
     head[:3, :3] = rz(body) @ matrix(*np.radians([r.get("roll_deg", 0.0), pitch, yaw]))
-    head[:3, 3] = rz(body) @ np.array([0.0, 0.0, r.get("z_mm", 0.0) / 1000])
+    head[:3, 3] = rz(body) @ (np.array([r.get("x_mm", 0.0), r.get("y_mm", 0.0), r.get("z_mm", 0.0)]) / 1000)
     return head, list(L.get("antenna_rest_rad", [0.0, 0.0])), body
 
 
@@ -214,8 +221,13 @@ class Robot:
         return np.array(self.mini.get_current_head_pose()), float(joints[0]), list(ant)
 
     def open_star(self):
+        """The quick pull; if the star holds (about 1 in 10, 2026-12-15/16), once more a little harder (stage star.retry)."""
         import star
-        return star.open_star(self.mini, STAGE)
+        if star.open_star(self.mini, STAGE):
+            return True
+        log("star_open_retry")
+        stronger = {**STAGE, "star": {**STAGE["star"], **STAGE["star"].get("retry", {})}}
+        return star.open_star(self.mini, stronger)
 
     def close_star(self):
         """The fast close (the SDK sleep move's pace: one smooth move in close_fast_s), and the slow close if it did not seat."""
@@ -232,11 +244,25 @@ class Robot:
         self.mini.set_target(head=head, antennas=ant, body_yaw=body)
 
     def center(self):
-        """The head centred and upright on a straight body, antennas left as they are."""
+        """The head centred and upright on a straight body, antennas left as they are. Friction leaves it a few degrees
+        off, differently after each dance (2026-12-16: a fixed trim helped the turn and worsened the tilt), so it is
+        measured and nudged by the difference, up to center_passes times, each nudge at most CENTER_STEP."""
         if self.on:
             head, _, body = rest_pose()
             self.goto(head, None, body, STAGE.get("center_s", 1.5))
             self.low = False
+            aim = {"roll_deg": 0.0, "pitch_deg": 0.0, "yaw_deg": 0.0, "x_mm": 0.0, "y_mm": 0.0, "z_mm": 0.0}
+            for _ in range(int(STAGE.get("center_passes", 2))):
+                time.sleep(0.4)
+                hm, bm, _ = self.measure()
+                err = dict(zip(aim, rel_of(hm, bm)))
+                if max(abs(err[k]) for k in ("roll_deg", "pitch_deg", "yaw_deg")) < 0.7 and \
+                        max(abs(err[k]) for k in ("x_mm", "y_mm", "z_mm")) < 1.0:
+                    break
+                for k in aim:  # aim the other way by what is left, a little at a time
+                    aim[k] = float(np.clip(aim[k] - err[k], -CENTER_STEP, CENTER_STEP))
+                head, _, body = rest_pose(trim=aim)
+                self.goto(head, None, body, 0.6)
 
     def lower(self):
         """The head down to where it rests limp in the skin, motors still on."""
@@ -374,6 +400,51 @@ class Sound:
         if proc.poll() is None:
             proc.kill()
         proc.wait()
+
+
+class MonitorClock:
+    """When sound really reaches the speaker: the sink's monitor read continuously in 10 ms pieces, each stamped with the
+    monotonic clock on arrival (tools/sound_delay.py measured the player's start at 0.15-0.27 s, median 0.24, varying by
+    up to 60 ms from one play to the next). onset_after(t0) is the first sample above THRESHOLD after t0, or None."""
+
+    THRESHOLD, PIECE = 300, 160  # int16 at 16 kHz: about -40 dBFS; 10 ms
+
+    def __init__(self, sink):
+        self.pieces, self.lock = collections.deque(maxlen=600), threading.Lock()
+        self.proc = subprocess.Popen(["gst-launch-1.0", "-q", "pulsesrc", f"device={sink}.monitor", "latency-time=10000",
+                                      "buffer-time=20000", "!", "audioconvert", "!", "audioresample", "!",
+                                      "audio/x-raw,format=S16LE,rate=16000,channels=1", "!", "fdsink", "fd=1", "sync=false"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        while True:
+            b = self.proc.stdout.read(self.PIECE * 2)
+            if not b:
+                return
+            with self.lock:
+                self.pieces.append((time.monotonic(), np.frombuffer(b, np.int16)))
+
+    def onset_after(self, t0):
+        with self.lock:
+            pieces = [p for p in self.pieces if p[0] > t0]
+        for arrival, x in pieces:
+            hit = np.nonzero(np.abs(x) > self.THRESHOLD)[0]
+            if len(hit):
+                return arrival - (len(x) - hit[0]) / 16000
+        return None
+
+    def close(self):
+        self.proc.kill()
+
+
+def first_sound_s(wav, gain, threshold=MonitorClock.THRESHOLD):
+    """Seconds into a WAV of its first sample that reaches the monitor threshold at this gain."""
+    with wave.open(str(wav)) as w:
+        rate = w.getframerate()
+        x = np.frombuffer(w.readframes(min(w.getnframes(), rate * 3)), np.int16).astype(np.float32) * gain
+    hit = np.nonzero(np.abs(x) > threshold)[0]
+    return hit[0] / rate if len(hit) else 0.0
 
 
 class SimSound:
@@ -544,15 +615,20 @@ class Tree:
         elif star_cfg.get("open_for_carols") and star_cfg.get("antennas") == "melody":
             from carol_moves import note_antennas
             melodies = carol_melodies(self.carols)
+            # the whole frame, antennas included, is already commanded sync.lead_s early (for the head): the antennas
+            # only need what their own delay adds beyond that (2026-12-16: both leads at once struck 0.11 s early)
+            cfg = {**star_cfg, "antenna_hit_lead_s": star_cfg.get("antenna_lag_s", 0.11) - STAGE["sync"].get("lead_s", 0.0)}
             for cid, c in self.carols.items():
-                c.ant_open = note_antennas(c, melodies.get(cid, []), self.beats.get(cid, []), star_cfg)
+                c.ant_open = note_antennas(c, melodies.get(cid, []), self.beats.get(cid, []), cfg)
         self.led = Led(self.sim)
+        self.monitor = None
         if self.sim:
             self.robot, self.sound = SimRobot(), SimSound()
             senses = SimSenses(json.loads(Path(a.events).read_text()) if a.events else [], self.clock)
             self.ears = self.eyes = senses
         else:
             self.robot, self.sound = Robot(), Sound(a.mute)
+            self.monitor = None if a.mute else MonitorClock(self.sound.sink)
             self.ears = None if a.no_ears else Ears()
             self.eyes = None if a.no_eyes else Eyes()
         self.bell = bell_wav(RUN / "bell.wav")
@@ -669,8 +745,18 @@ class Tree:
             self.robot.goto(*carol.pose(0.0, opened), GOTO_FIRST_S)
             proc, t0 = self.sound.play(carol.wav, gain)
             t_sound = (t0 if t0 is not None else self.clock.mono()) + STAGE["sync"]["audio_out_s"]
+            synced, offset = self.monitor is None, (first_sound_s(carol.wav, gain) if self.monitor else 0.0)
             lead, beats, bi = STAGE["sync"].get("lead_s", 0.0), self.beats.get(cid, []), 0
             while True:
+                if not synced and self.clock.mono() - t0 < 2.0:  # the music clock from the speaker itself
+                    onset = self.monitor.onset_after(t0)
+                    if onset is not None:
+                        new = onset - offset
+                        log("sound_sync", delay_s=round(onset - offset - t0, 3), moved_ms=round((new - t_sound) * 1000))
+                        t_sound, synced = new, True
+                elif not synced:
+                    synced = True
+                    log("sound_sync", delay_s=None)
                 t = self.clock.mono() - t_sound
                 if t + lead >= carol.seconds:
                     break
@@ -703,6 +789,10 @@ class Tree:
             seconds = 0.0
         if opened and cut != "robot":
             self.robot.center()  # the head centred and upright, the star closes at the top, then the head goes down (owner)
+            if hasattr(self.robot, "mini"):  # how upright it really is, after it settles (owner: not quite vertical)
+                self.clock.sleep(0.5)
+                hm, bm, _ = self.robot.measure()
+                log("centred", head=rel_of(hm, bm), body_deg=round(math.degrees(bm), 1))
             closed = self.robot.close_star()
             log("star_close", ok=closed)
         self.robot.rest()
@@ -791,6 +881,8 @@ class Tree:
             return 0
         finally:
             self.senses(False)
+            if self.monitor:
+                self.monitor.close()
             self.robot.close()
             self.led.set("SLEEP")
             self.led.close()
@@ -891,6 +983,9 @@ def main():
     a = ap.parse_args()
     tree = Tree(a)
     if a.play:
+        # SIGTERM: the music stops at once, then the star closes and the head goes down before the motors go off
+        # (2026-12-16: without this a stop killed the test at once and left the motors holding her mid-dance)
+        signal.signal(signal.SIGTERM, lambda *_: setattr(tree, "stopping", True))
         ids = sorted(tree.carols) if a.play == "all" else a.play.split(",")
         if a.play == "all" and a.first:
             ids = [a.first] + [i for i in ids if i != a.first]
@@ -907,10 +1002,12 @@ def main():
                     out.write_text(json.dumps({"carol": cid, "columns": "music s, commanded rel, measured rel (roll, pitch down +,"
                                                " yaw deg, x, y, z mm), body commanded, body measured deg, antennas commanded,"
                                                " antennas measured deg", "rows": tree.rec}))
-                if cut:
+                if cut or tree.stopping:
                     break
         finally:
             tree.robot.close()
+            if tree.monitor:
+                tree.monitor.close()
             tree.led.set("IDLE")
             tree.led.close()
         if tree.sim:

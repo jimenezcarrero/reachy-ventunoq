@@ -25,7 +25,8 @@
   "we_wish_you.wav": "6135f285d9d32b67e9907850cc7920337c4633b9455495a9ba069d680a28f51b",
   "what_child_is_this.json": "1bd2533a6ee3b47533f0e585ede56c80bfe2d6ea03a89c63320a38774c9d4806",
   "what_child_is_this.wav": "ac1eece58aedf3df6fc1034dafbe7d0655eeb79d67313ea1978440991530fed7",
-  "source/carols/scores.py": "f680056e41703112de5683c467fc0c8e3cff51f5576ff0906aa07f9f97e2a919"
+  "source/carols/scores.py": "f680056e41703112de5683c467fc0c8e3cff51f5576ff0906aa07f9f97e2a919",
+  "source/the_midnight_bell/music.py": "228de82118ffbcc7fa736bb3c40e0a3b7cc686aed6c6dae4f20f42cacee871e3"
  },
  "carols": {
   "deck_the_halls": "Deck the Halls",

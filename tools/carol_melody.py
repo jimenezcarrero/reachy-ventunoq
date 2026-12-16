@@ -115,8 +115,45 @@ def heard_notes(wav, min_s=0.12, gap_s=0.06):
     return merged
 
 
+def midnight_bell_notes():
+    """The Midnight Bell is the pack's original: its source/the_midnight_bell/music.py holds the verse and bridge as note
+    lists (read here with ast as data, never run). The timing below follows that file: 108 bpm, three eighths a beat, two
+    beats a bar; opening bells in bars 0-2 and three plucks in bar 3; then four 8-bar sections from bar 4: verse, bridge,
+    bells calling in alternate bars (their first three notes, at eighths 0, 2, 3) with a pluck answering at eighth 3 of the
+    others, and the verse again. [(seconds, midi, eighths)] or None."""
+    p = HERE / "carols/source/the_midnight_bell/music.py"
+    if not p.exists():
+        return None
+    lists = {}
+    for node in ast.walk(ast.parse(p.read_text())):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", "") in ("verse", "bridge"):
+            lists[node.targets[0].id] = ast.literal_eval(node.value)
+    if set(lists) != {"verse", "bridge"}:
+        return None
+    beat = 60 / 108
+    unit, bar = beat / 3, 2 * beat
+    out = [(0.0, 86, 3), (bar, 81, 3), (2 * bar, 86, 3)] + [(3 * bar + (j + 3) * unit, n, 1) for j, n in enumerate([69, 73, 76])]
+    for section in range(4):
+        for i, notes_ in enumerate(lists["bridge"] if section == 1 else lists["verse"]):
+            t = (4 + 8 * section + i) * bar
+            if section == 2:
+                if i % 2 == 0:
+                    out += [(t + off * unit, n + 12, length) for off, (n, length) in zip([0, 2, 3], notes_[:3])]
+                else:
+                    out.append((t + 3 * unit, None, 2))
+                continue
+            at = 0
+            for n, length in notes_:
+                out.append((t + at * unit, n, length))
+                at += length
+    return [(round(a, 3), n, ln) for a, n, ln in out]
+
+
 def melody_notes(cid, wav):
-    """The carol's melody notes: written if we have them, else heard in its audio."""
+    """The carol's melody notes: written if we have them (ours, the pack's scores, or The Midnight Bell's source), else
+    heard in its audio."""
+    if cid == "the_midnight_bell" and (mb := midnight_bell_notes()):
+        return mb
     sc = score_for(cid)
     return notes(sc) if sc else heard_notes(wav)
 

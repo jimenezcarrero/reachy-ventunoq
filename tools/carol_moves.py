@@ -22,6 +22,19 @@ HERE = Path(__file__).resolve().parents[1] / "characters/christmas"
 AXES = ("roll", "pitch", "yaw", "x", "y", "z")  # head relative to the body, degrees and mm
 
 
+def zv_shape(t, x, hz, damping):
+    """A zero-vibration input shaper (two impulses half a damped swing apart, weighted so the second cancels the swing the
+    first starts) for a joint that rings at hz with this damping (fitted to the recorded head, 2026-12-16). Computed
+    ahead, so the shaper's mean delay is taken out: the path keeps its timing."""
+    wn = 2 * np.pi * hz
+    wd = wn * np.sqrt(1 - damping ** 2)
+    k = np.exp(-damping * np.pi / np.sqrt(1 - damping ** 2))
+    half = np.pi / wd
+    a1, a2 = 1 / (1 + k), k / (1 + k)
+    shift = a2 * half
+    return a1 * np.interp(t + shift, t, x) + a2 * np.interp(t + shift - half, t, x)
+
+
 def rz(a):
     c, s = math.cos(a), math.sin(a)
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
@@ -80,6 +93,29 @@ class Carol:
             key = f"{a}_deg" if i < 3 else f"{a}_mm"
             if key in L:
                 rel[:, i] = squeeze(rel[:, i], L[key], a)
+        sm = L.get("smooth_s", 0.0)
+        if sm > 0:  # zero-phase Gaussian smoothing of the head and body paths: softer turns overshoot less, no delay
+            dt = float(np.median(np.diff(self.t)))
+            k = np.arange(-int(3 * sm / dt), int(3 * sm / dt) + 1) * dt
+            g = np.exp(-0.5 * (k / sm) ** 2)
+            g /= g.sum()
+            pad = len(g) // 2
+            def smooth(x):
+                return np.convolve(np.pad(x, pad, mode="edge"), g, mode="valid")
+            for i in range(rel.shape[1]):
+                rel[:, i] = smooth(rel[:, i])
+            body = smooth(body)
+            for i, a in enumerate(AXES):  # the limits still hold after smoothing
+                key = f"{a}_deg" if i < 3 else f"{a}_mm"
+                if key in L:
+                    rel[:, i] = np.clip(rel[:, i], *L[key])
+            if "body_deg" in L:
+                body = np.clip(body, *np.radians(L["body_deg"]))
+        sh = L.get("shape_roll")
+        if sh:  # zero-vibration input shaper for the side tilt, which rings at about 1.4 Hz under the skin's weight
+            rel[:, 0] = zv_shape(self.t, rel[:, 0], sh["hz"], sh["damping"])
+            if "roll_deg" in L:
+                rel[:, 0] = np.clip(rel[:, 0], *L["roll_deg"])
         if "cheek" in L and "yaw_deg" in L:
             # a sideways tilt with a turn the same way swings the lowered cheek forward onto the body (measured): the turn
             # allowed falls from the plain yaw limit at no tilt to yaw_max_*_cheek_deg at roll_at_deg of tilt
@@ -93,6 +129,16 @@ class Carol:
                 if over.any():
                     scales[f"cheek_{side}_frames"] = int(over.sum())
                 rel[:, 2] = np.where(over, sign * cap, rel[:, 2])
+        if "nape" in L:
+            # looking up while turned: the back of the head met the costume (What Child Is This?, 2026-12-16, real turn 34
+            # deg with 14-16 up). NOT MEASURED: a cautious cap, the look-up allowed falls once the turn passes yaw_from_deg.
+            N, yaw, pitch = L["nape"], np.abs(rel[:, 2]), rel[:, 1]
+            k = np.clip((yaw - N["yaw_from_deg"]) / (N["yaw_to_deg"] - N["yaw_from_deg"]), 0.0, 1.0)
+            up_max = -(N["up_at_from_deg"] - (N["up_at_from_deg"] - N["up_at_to_deg"]) * k)  # pitch up is negative
+            over = pitch < up_max
+            if over.any():
+                scales["nape_frames"] = int(over.sum())
+            rel[:, 1] = np.where(over, up_max, pitch)
         if "body_deg" in L:
             body = np.radians(squeeze(np.degrees(body), L["body_deg"], "body"))
         if "antenna_rad" in L:
